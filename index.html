@@ -1,0 +1,2564 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panduan Teknis Monitoring Fasilitas IT</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+      :root {
+        --bg: #0f1117;
+        --surface: #1a1d27;
+        --surface2: #22263a;
+        --border: #2e3354;
+        --accent: #4f8eff;
+        --accent2: #00d4aa;
+        --accent3: #ff6b6b;
+        --warn: #ffb547;
+        --text: #e8eaf6;
+        --text-dim: #8892b0;
+        --text-muted: #4a5568;
+        --green: #43e97b;
+        --red: #ff4757;
+        --yellow: #ffd32a;
+        --mono: 'IBM Plex Mono', monospace;
+        --sans: 'IBM Plex Sans', sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        font-size: 15px;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 280px;
+        height: 100vh;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        z-index: 100;
+        padding-bottom: 40px;
+      }
+
+      .sidebar-header {
+        padding: 24px 20px 16px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        background: var(--surface);
+        z-index: 1;
+      }
+
+      .sidebar-header h1 {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-family: var(--mono);
+      }
+
+      .sidebar-header p {
+        font-size: 11px;
+        color: var(--text-dim);
+        margin-top: 4px;
+      }
+
+      .nav-group {
+        padding: 12px 0 4px;
+      }
+
+      .nav-group-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        padding: 0 20px 6px;
+        font-family: var(--mono);
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 20px;
+        text-decoration: none;
+        color: var(--text-dim);
+        font-size: 13px;
+        transition: all 0.15s;
+        border-left: 2px solid transparent;
+        cursor: pointer;
+      }
+
+      .nav-item:hover,
+      .nav-item.active {
+        color: var(--text);
+        background: rgba(79, 142, 255, 0.07);
+        border-left-color: var(--accent);
+      }
+
+      .nav-icon {
+        font-size: 14px;
+        width: 20px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      /* MAIN */
+      .main {
+        margin-left: 280px;
+        min-height: 100vh;
+      }
+
+      .page-header {
+        background: linear-gradient(135deg, #0f1117 0%, #1a1d27 50%, #0d1526 100%);
+        border-bottom: 1px solid var(--border);
+        padding: 48px 60px 40px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .page-header::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        right: -80px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(79, 142, 255, 0.08) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      .page-header .badge {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 11px;
+        background: rgba(79, 142, 255, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(79, 142, 255, 0.25);
+        padding: 3px 10px;
+        border-radius: 3px;
+        margin-bottom: 12px;
+      }
+
+      .page-header h2 {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      .page-header p {
+        color: var(--text-dim);
+        font-size: 15px;
+        margin-top: 10px;
+        max-width: 600px;
+      }
+
+      .content {
+        padding: 40px 60px 80px;
+      }
+
+      /* SECTIONS */
+      .topic {
+        display: none;
+      }
+      .topic.active {
+        display: block;
+      }
+
+      h3.section-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 36px 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      h3.section-title .icon {
+        font-size: 18px;
+      }
+
+      h4 {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin: 24px 0 10px;
+        font-family: var(--mono);
+      }
+
+      p {
+        margin-bottom: 12px;
+        color: var(--text-dim);
+      }
+
+      /* STEPS */
+      .steps {
+        counter-reset: step;
+        list-style: none;
+        margin: 12px 0 20px;
+      }
+
+      .steps li {
+        counter-increment: step;
+        display: flex;
+        gap: 14px;
+        margin-bottom: 10px;
+        padding: 12px 16px;
+        background: var(--surface);
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+        color: var(--text-dim);
+      }
+
+      .steps li::before {
+        content: counter(step);
+        background: var(--accent);
+        color: white;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+        font-family: var(--mono);
+        margin-top: 1px;
+      }
+
+      /* ALERT BOXES */
+      .alert {
+        display: flex;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin: 16px 0;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .alert-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .alert.danger {
+        background: rgba(255, 71, 87, 0.08);
+        border: 1px solid rgba(255, 71, 87, 0.25);
+        color: #ffb3b3;
+      }
+
+      .alert.warning {
+        background: rgba(255, 181, 71, 0.08);
+        border: 1px solid rgba(255, 181, 71, 0.25);
+        color: #ffd98a;
+      }
+
+      .alert.info {
+        background: rgba(79, 142, 255, 0.08);
+        border: 1px solid rgba(79, 142, 255, 0.25);
+        color: #a8c8ff;
+      }
+
+      .alert.success {
+        background: rgba(0, 212, 170, 0.08);
+        border: 1px solid rgba(0, 212, 170, 0.25);
+        color: #7eeee0;
+      }
+
+      /* TABLE */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 13px;
+      }
+
+      th {
+        background: var(--surface2);
+        color: var(--accent);
+        font-family: var(--mono);
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 10px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      td {
+        padding: 10px 14px;
+        border-bottom: 1px solid rgba(46, 51, 84, 0.5);
+        color: var(--text-dim);
+        vertical-align: top;
+      }
+
+      tr:hover td {
+        background: rgba(79, 142, 255, 0.03);
+      }
+
+      .led-green {
+        color: var(--green);
+        font-weight: 600;
+      }
+      .led-yellow {
+        color: var(--yellow);
+        font-weight: 600;
+      }
+      .led-red {
+        color: var(--red);
+        font-weight: 600;
+      }
+
+      /* CODE */
+      code {
+        font-family: var(--mono);
+        font-size: 12px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        padding: 2px 7px;
+        border-radius: 3px;
+        color: var(--accent2);
+      }
+
+      pre {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 16px;
+        overflow-x: auto;
+        margin: 12px 0;
+      }
+
+      pre code {
+        background: none;
+        border: none;
+        padding: 0;
+        font-size: 13px;
+        color: var(--accent2);
+        line-height: 1.7;
+      }
+
+      /* CHECKLIST */
+      .checklist {
+        list-style: none;
+        margin: 12px 0;
+      }
+
+      .checklist li {
+        padding: 8px 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--text-dim);
+        border-bottom: 1px solid rgba(46, 51, 84, 0.4);
+      }
+
+      .checklist li::before {
+        content: '☐';
+        color: var(--text-muted);
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      /* GRID CARDS */
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+      }
+
+      .card-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+      }
+
+      .card p {
+        font-size: 13px;
+        margin: 0;
+      }
+
+      /* TAG BADGES */
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-family: var(--mono);
+        padding: 2px 8px;
+        border-radius: 3px;
+        margin: 2px;
+        font-weight: 600;
+      }
+
+      .tag-green {
+        background: rgba(67, 233, 123, 0.12);
+        color: var(--green);
+        border: 1px solid rgba(67, 233, 123, 0.25);
+      }
+      .tag-yellow {
+        background: rgba(255, 211, 42, 0.12);
+        color: var(--yellow);
+        border: 1px solid rgba(255, 211, 42, 0.25);
+      }
+      .tag-red {
+        background: rgba(255, 71, 87, 0.12);
+        color: var(--red);
+        border: 1px solid rgba(255, 71, 87, 0.25);
+      }
+      .tag-blue {
+        background: rgba(79, 142, 255, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(79, 142, 255, 0.25);
+      }
+
+      /* HOME GRID */
+      .home-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 14px;
+        margin: 24px 0;
+      }
+
+      .home-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 18px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+
+      .home-card:hover {
+        border-color: var(--accent);
+        background: rgba(79, 142, 255, 0.05);
+        transform: translateY(-2px);
+      }
+
+      .home-card-icon {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+
+      .home-card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+
+      .home-card-path {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+
+      .home-card-desc {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin: 0;
+      }
+
+      /* SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <h1>📋 Panduan IT</h1>
+        <p>Monitoring Fasilitas</p>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Umum</div>
+        <a class="nav-item active" onclick="showTopic('home')"> <span class="nav-icon">🏠</span> Beranda </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Lingkungan & Daya</div>
+        <a class="nav-item" onclick="showTopic('suhu-ac')"> <span class="nav-icon">🌡️</span> Suhu & AC </a>
+        <a class="nav-item" onclick="showTopic('listrik-ups')"> <span class="nav-icon">⚡</span> Listrik & UPS </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Perangkat Server</div>
+        <a class="nav-item" onclick="showTopic('led-server')"> <span class="nav-icon">🖥️</span> LED & Status Server </a>
+        <a class="nav-item" onclick="showTopic('storage-nas')"> <span class="nav-icon">💾</span> Storage & NAS </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Komputer & Jaringan</div>
+        <a class="nav-item" onclick="showTopic('komputer-umum')"> <span class="nav-icon">💻</span> Komputer Umum </a>
+        <a class="nav-item" onclick="showTopic('jaringan')"> <span class="nav-icon">🌐</span> Jaringan </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Keamanan & K3</div>
+        <a class="nav-item" onclick="showTopic('keamanan')"> <span class="nav-icon">🔐</span> Keamanan </a>
+        <a class="nav-item" onclick="showTopic('apar-k3')"> <span class="nav-icon">🧯</span> APAR & K3 </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Maintenance Lanjutan</div>
+        <a class="nav-item" onclick="showTopic('smart-disk')"> <span class="nav-icon">🔍</span> SMART Disk </a>
+        <a class="nav-item" onclick="showTopic('utilisasi-server')"> <span class="nav-icon">📊</span> Utilisasi Server </a>
+        <a class="nav-item" onclick="showTopic('backup')"> <span class="nav-icon">🗄️</span> Backup </a>
+        <a class="nav-item" onclick="showTopic('patch-os')"> <span class="nav-icon">🔄</span> Patch & Update OS </a>
+        <a class="nav-item" onclick="showTopic('firewall-log')"> <span class="nav-icon">🛡️</span> Firewall & Log </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Audit Triwulan</div>
+        <a class="nav-item" onclick="showTopic('vulnerability')"> <span class="nav-icon">🕵️</span> Vulnerability </a>
+        <a class="nav-item" onclick="showTopic('drp')"> <span class="nav-icon">🚨</span> DRP </a>
+        <a class="nav-item" onclick="showTopic('sla')"> <span class="nav-icon">📋</span> SLA </a>
+        <a class="nav-item" onclick="showTopic('deep-freeze')"> <span class="nav-icon">❄️</span> Deep Freeze </a>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- ═══════════════════ HOME ═══════════════════ -->
+      <div id="home" class="topic active">
+        <div class="page-header">
+          <div class="badge">PANDUAN TEKNIS</div>
+          <h2>Monitoring Fasilitas IT</h2>
+          <p>Panduan lengkap untuk petugas non-teknisi dalam memantau kondisi ruang server dan laboratorium komputer. Klik topik di bawah untuk membaca panduan detail.</p>
+        </div>
+        <div class="content">
+          <p style="color: var(--text-dim); margin-bottom: 4px">
+            Panduan ini berisi <strong style="color: var(--text)">17 topik</strong> yang mencakup semua aspek monitoring fasilitas IT. Setiap panduan dilengkapi langkah-langkah praktis, tabel referensi, dan peringatan keselamatan.
+          </p>
+
+          <div class="home-grid">
+            <div class="home-card" onclick="showTopic('suhu-ac')">
+              <div class="home-card-icon">🌡️</div>
+              <div class="home-card-title">Suhu & AC</div>
+              <div class="home-card-path">/suhu-ac</div>
+              <p class="home-card-desc">Cara baca termometer, cek AC, rentang suhu normal</p>
+            </div>
+            <div class="home-card" onclick="showTopic('listrik-ups')">
+              <div class="home-card-icon">⚡</div>
+              <div class="home-card-title">Listrik & UPS</div>
+              <div class="home-card-path">/listrik-ups</div>
+              <p class="home-card-desc">Cara baca indikator UPS, arti alarm, prosedur listrik mati</p>
+            </div>
+            <div class="home-card" onclick="showTopic('led-server')">
+              <div class="home-card-icon">🖥️</div>
+              <div class="home-card-title">LED & Status Server</div>
+              <div class="home-card-path">/led-server</div>
+              <p class="home-card-desc">Arti warna LED server, cara baca LCD panel, cek rack</p>
+            </div>
+            <div class="home-card" onclick="showTopic('storage-nas')">
+              <div class="home-card-icon">💾</div>
+              <div class="home-card-title">Storage & NAS</div>
+              <div class="home-card-path">/storage-nas</div>
+              <p class="home-card-desc">Indikator NAS/SAN, lampu berkedip, akses web interface</p>
+            </div>
+            <div class="home-card" onclick="showTopic('komputer-umum')">
+              <div class="home-card-icon">💻</div>
+              <div class="home-card-title">Komputer Umum</div>
+              <div class="home-card-path">/komputer-umum</div>
+              <p class="home-card-desc">Menyalakan komputer, cek booting, keyboard, monitor</p>
+            </div>
+            <div class="home-card" onclick="showTopic('jaringan')">
+              <div class="home-card-icon">🌐</div>
+              <div class="home-card-title">Jaringan</div>
+              <div class="home-card-path">/jaringan</div>
+              <p class="home-card-desc">Lampu switch, cek internet, ipconfig, speed test</p>
+            </div>
+            <div class="home-card" onclick="showTopic('keamanan')">
+              <div class="home-card-icon">🔐</div>
+              <div class="home-card-title">Keamanan</div>
+              <div class="home-card-path">/keamanan</div>
+              <p class="home-card-desc">Cek CCTV, log akses, USB tidak dikenal</p>
+            </div>
+            <div class="home-card" onclick="showTopic('apar-k3')">
+              <div class="home-card-icon">🧯</div>
+              <div class="home-card-title">APAR & K3</div>
+              <div class="home-card-path">/apar-k3</div>
+              <p class="home-card-desc">Cek APAR, denah evakuasi, sensor asap</p>
+            </div>
+            <div class="home-card" onclick="showTopic('smart-disk')">
+              <div class="home-card-icon">🔍</div>
+              <div class="home-card-title">SMART Disk</div>
+              <div class="home-card-path">/smart-disk</div>
+              <p class="home-card-desc">CrystalDiskInfo, status SMART, event viewer</p>
+            </div>
+            <div class="home-card" onclick="showTopic('utilisasi-server')">
+              <div class="home-card-icon">📊</div>
+              <div class="home-card-title">Utilisasi Server</div>
+              <div class="home-card-path">/utilisasi-server</div>
+              <p class="home-card-desc">Monitoring tool, CPU/RAM/storage, kapan upgrade</p>
+            </div>
+            <div class="home-card" onclick="showTopic('backup')">
+              <div class="home-card-icon">🗄️</div>
+              <div class="home-card-title">Backup</div>
+              <div class="home-card-path">/backup</div>
+              <p class="home-card-desc">Cek log backup, uji restore, prinsip 3-2-1</p>
+            </div>
+            <div class="home-card" onclick="showTopic('patch-os')">
+              <div class="home-card-icon">🔄</div>
+              <div class="home-card-title">Patch & Update OS</div>
+              <div class="home-card-path">/patch-os</div>
+              <p class="home-card-desc">Update Windows Server, Linux, antivirus</p>
+            </div>
+            <div class="home-card" onclick="showTopic('firewall-log')">
+              <div class="home-card-icon">🛡️</div>
+              <div class="home-card-title">Firewall & Log</div>
+              <div class="home-card-path">/firewall-log</div>
+              <p class="home-card-desc">Log firewall, port scan, brute force, langkah respons</p>
+            </div>
+            <div class="home-card" onclick="showTopic('vulnerability')">
+              <div class="home-card-icon">🕵️</div>
+              <div class="home-card-title">Vulnerability</div>
+              <div class="home-card-path">/vulnerability</div>
+              <p class="home-card-desc">VA, OpenVAS, CVSS score, prioritas penanganan</p>
+            </div>
+            <div class="home-card" onclick="showTopic('drp')">
+              <div class="home-card-icon">🚨</div>
+              <div class="home-card-title">DRP</div>
+              <div class="home-card-path">/drp</div>
+              <p class="home-card-desc">Disaster Recovery Plan, RTO, RPO, uji DRP</p>
+            </div>
+            <div class="home-card" onclick="showTopic('sla')">
+              <div class="home-card-icon">📋</div>
+              <div class="home-card-title">SLA</div>
+              <div class="home-card-path">/sla</div>
+              <p class="home-card-desc">Service Level Agreement, hitung uptime, laporan</p>
+            </div>
+            <div class="home-card" onclick="showTopic('deep-freeze')">
+              <div class="home-card-icon">❄️</div>
+              <div class="home-card-title">Deep Freeze</div>
+              <div class="home-card-path">/deep-freeze</div>
+              <p class="home-card-desc">Mode Thawed, update image, konfigurasi</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 1. SUHU AC ═══════════════════ -->
+      <div id="suhu-ac" class="topic">
+        <div class="page-header">
+          <div class="badge">/suhu-ac</div>
+          <h2>🌡️ Suhu & AC</h2>
+          <p>Panduan cara membaca termometer, hygrometer, memeriksa kondisi AC, dan membersihkan filter AC di ruang server dan laboratorium.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">📏</span> Rentang Suhu Normal</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Kondisi</th>
+                <th>Suhu (°C)</th>
+                <th>Kelembaban (%RH)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ideal</td>
+                <td>18°C – 24°C</td>
+                <td>45% – 55%</td>
+                <td><span class="tag tag-green">✅ OPTIMAL</span></td>
+              </tr>
+              <tr>
+                <td>Aman</td>
+                <td>18°C – 27°C</td>
+                <td>40% – 60%</td>
+                <td><span class="tag tag-green">✅ NORMAL</span></td>
+              </tr>
+              <tr>
+                <td>Peringatan Panas</td>
+                <td>27°C – 30°C</td>
+                <td>&gt;60%</td>
+                <td><span class="tag tag-yellow">⚠️ PERHATIAN</span></td>
+              </tr>
+              <tr>
+                <td>Bahaya (Overheat)</td>
+                <td>&gt;30°C</td>
+                <td>—</td>
+                <td><span class="tag tag-red">🚨 KRITIS</span></td>
+              </tr>
+              <tr>
+                <td>Terlalu Dingin</td>
+                <td>&lt;18°C</td>
+                <td>&lt;40%</td>
+                <td><span class="tag tag-yellow">⚠️ PERHATIAN</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🌡️</span> Cara Membaca Termometer</h3>
+          <h4>Termometer Digital</h4>
+          <ol class="steps">
+            <li>Cari perangkat termometer yang biasanya terpasang di dinding ruang server atau dalam rak.</li>
+            <li>Baca angka yang tampil di layar — biasanya terdapat dua angka: suhu (°C) dan kelembaban (%RH).</li>
+            <li>Bandingkan angka dengan tabel rentang normal di atas.</li>
+            <li>Jika angka berada di luar rentang normal, catat dan segera laporkan.</li>
+          </ol>
+
+          <h4>Hygrometer (Pengukur Kelembaban)</h4>
+          <ol class="steps">
+            <li>Hygrometer biasanya terintegrasi dengan termometer (satu perangkat, dua angka).</li>
+            <li>Angka dengan tanda % adalah kelembaban. Contoh: "55% RH" artinya kelembaban 55%.</li>
+            <li>Kelembaban terlalu rendah (&lt;40%): risiko listrik statis merusak komponen server.</li>
+            <li>Kelembaban terlalu tinggi (&gt;60%): risiko korosi dan jamur pada komponen.</li>
+          </ol>
+
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div><strong>Peringatan:</strong> Jika suhu ruang server melebihi 27°C, segera nyalakan AC cadangan (jika ada) dan laporkan ke atasan. Server yang terlalu panas dapat rusak permanen dalam hitungan menit.</div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">❄️</span> Cara Memeriksa Kondisi AC</h3>
+          <ol class="steps">
+            <li><strong>Periksa lampu indikator AC:</strong> Lampu hijau = normal, lampu merah/berkedip = ada masalah atau mode error.</li>
+            <li><strong>Rasakan aliran udara dingin:</strong> Dekatkan tangan ke kisi-kisi AC — udara harus terasa dingin dan mengalir deras.</li>
+            <li><strong>Dengarkan suara AC:</strong> Suara normal adalah dengungan halus. Suara berdecit, berisik, atau gemeretak = perlu servis.</li>
+            <li><strong>Periksa kebocoran air:</strong> Cek lantai atau dinding di sekitar AC — tidak boleh ada tetesan atau bekas air.</li>
+            <li><strong>Cek remote/thermostat:</strong> Pastikan suhu setting sudah benar (biasanya 20–22°C untuk ruang server).</li>
+            <li><strong>Catat pembacaan suhu:</strong> Bandingkan dengan hari-hari sebelumnya. Peningkatan suhu yang konsisten = filter kotor atau AC melemah.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🧹</span> Cara Membersihkan Filter AC</h3>
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>Filter AC yang kotor mengurangi efisiensi pendinginan hingga 30% dan menjadi sumber debu yang masuk ke server. Bersihkan minimal 1 bulan sekali.</div>
+          </div>
+          <ol class="steps">
+            <li><strong>Matikan AC terlebih dahulu</strong> — gunakan remote atau switch di panel AC.</li>
+            <li>Buka penutup unit indoor AC dengan cara mengangkat atau menekan klip di sisi kanan-kiri.</li>
+            <li>Keluarkan filter (biasanya berupa kisi-kisi plastik atau busa tipis).</li>
+            <li>Cuci filter dengan air mengalir, gosok perlahan dengan sikat lembut jika kotor.</li>
+            <li>Keringkan filter di udara terbuka selama minimal 2 jam — <strong>jangan langsung dipasang saat basah</strong>.</li>
+            <li>Pasang kembali filter yang sudah kering, tutup penutup AC.</li>
+            <li>Nyalakan AC dan verifikasi berfungsi normal.</li>
+            <li>Catat tanggal pembersihan di lembar log maintenance.</li>
+          </ol>
+
+          <div class="alert danger">
+            <span class="alert-icon">🚨</span>
+            <div><strong>Penting:</strong> Jangan pernah memasukkan filter yang masih basah — dapat menyebabkan korsleting pada unit AC. Pastikan filter benar-benar kering sebelum dipasang kembali.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 2. LISTRIK UPS ═══════════════════ -->
+      <div id="listrik-ups" class="topic">
+        <div class="page-header">
+          <div class="badge">/listrik-ups</div>
+          <h2>⚡ Listrik & UPS</h2>
+          <p>Panduan membaca indikator UPS, memahami arti alarm, memeriksa MCB, dan prosedur saat listrik mati.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">🔋</span> Apa itu UPS?</h3>
+          <p>UPS (Uninterruptible Power Supply) adalah perangkat baterai cadangan yang menjaga server tetap menyala saat listrik PLN tiba-tiba mati. Tanpa UPS, server yang mati mendadak bisa menyebabkan kerusakan data dan hardware.</p>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-title">🟢 Normal</div>
+              <p>Listrik PLN menyala. Baterai sedang diisi. Lampu hijau aktif.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">🔴 On Battery</div>
+              <p>Listrik PLN mati. Server berjalan dari baterai. Bunyi beep berkala.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">⚠️ Low Battery</div>
+              <p>Baterai hampir habis. Bunyi beep terus-menerus. Segera matikan server dengan benar!</p>
+            </div>
+            <div class="card">
+              <div class="card-title">🔧 Replace Battery</div>
+              <p>Baterai UPS rusak/sudah tua. Perlu diganti segera. Tidak dapat melindungi server.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">📟</span> Cara Membaca Indikator UPS</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Lampu / Indikator</th>
+                <th>Artinya</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="led-green">🟢 Hijau solid</span></td>
+                <td>UPS normal, listrik PLN aktif, baterai penuh</td>
+                <td>Tidak ada tindakan</td>
+              </tr>
+              <tr>
+                <td><span class="led-green">🟢 Hijau berkedip</span></td>
+                <td>Baterai sedang mengisi (charging)</td>
+                <td>Normal, tunggu hingga penuh</td>
+              </tr>
+              <tr>
+                <td><span class="led-yellow">🟡 Kuning/Oranye</span></td>
+                <td>Beban terlalu berat atau peringatan baterai</td>
+                <td>Laporkan ke teknisi IT</td>
+              </tr>
+              <tr>
+                <td><span class="led-red">🔴 Merah berkedip</span></td>
+                <td>UPS berjalan dari baterai (listrik PLN mati)</td>
+                <td>Cari penyebab listrik mati, siapkan prosedur shutdown</td>
+              </tr>
+              <tr>
+                <td><span class="led-red">🔴 Merah solid</span></td>
+                <td>Error serius / baterai rusak</td>
+                <td>Segera laporkan ke teknisi IT senior</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🔔</span> Arti Bunyi Alarm UPS</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Bunyi Alarm</th>
+                <th>Artinya</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Beep setiap 4 detik</td>
+                <td>Listrik PLN mati, server berjalan dari baterai</td>
+                <td>Segera cari tahu penyebab. Estimasi berapa lama baterai tahan.</td>
+              </tr>
+              <tr>
+                <td>Beep setiap 2 detik</td>
+                <td>Baterai &lt;25% — hampir habis</td>
+                <td>Segera simpan data dan shutdown server secara benar!</td>
+              </tr>
+              <tr>
+                <td>Beep terus-menerus</td>
+                <td>Baterai kritis / overload / error UPS</td>
+                <td>DARURAT — shutdown semua server segera, hubungi teknisi</td>
+              </tr>
+              <tr>
+                <td>4x beep singkat</td>
+                <td>Overload (beban melebihi kapasitas UPS)</td>
+                <td>Cabut sebagian perangkat dari UPS untuk mengurangi beban</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🔌</span> Cara Memeriksa MCB (Panel Listrik)</h3>
+          <ol class="steps">
+            <li>Temukan panel listrik — biasanya kotak abu-abu atau putih di dinding dekat pintu masuk.</li>
+            <li>Buka penutup panel (cukup dibuka, tidak perlu alat khusus).</li>
+            <li>Perhatikan semua saklar MCB — posisi normal: semua saklar menghadap ke atas (posisi ON).</li>
+            <li>Jika ada saklar yang turun ke bawah (posisi TRIP/OFF): MCB telah memutus arus karena beban berlebih atau korsleting.</li>
+            <li><strong>Jangan langsung naikkan MCB yang trip</strong> — cari dulu penyebabnya, karena bisa jadi ada korsleting yang masih aktif.</li>
+            <li>Laporkan ke teknisi listrik gedung jika tidak tahu penyebabnya.</li>
+          </ol>
+
+          <div class="alert danger">
+            <span class="alert-icon">⚡</span>
+            <div>
+              <strong>KESELAMATAN LISTRIK:</strong> Jangan pernah menyentuh kabel listrik yang terkelupas atau terbuka. Jangan memasukkan benda apapun ke dalam stopkontak. Jika ada bau terbakar atau asap dari panel listrik, segera keluar
+              dan hubungi petugas gedung.
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">🚨</span> Prosedur Saat Listrik Mati</h3>
+          <ol class="steps">
+            <li><strong>Jangan panik.</strong> UPS akan langsung mengambil alih — server tetap menyala beberapa menit.</li>
+            <li>Periksa apakah lampu gedung lain juga mati (mati total) atau hanya ruang server (masalah MCB lokal).</li>
+            <li>Hubungi PLN atau petugas gedung untuk mengetahui estimasi waktu pemulihan listrik.</li>
+            <li>Pantau indikator UPS — berapa persen baterai tersisa.</li>
+            <li>Jika listrik tidak pulih dalam 10–15 menit dan baterai UPS &lt;30%, segera laporkan ke teknisi IT.</li>
+            <li>Teknisi IT akan memutuskan apakah perlu shutdown server secara terencana (graceful shutdown).</li>
+            <li>Catat waktu kejadian dan durasi mati listrik di log monitoring.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🔬</span> Cara Cek Tegangan dengan Multimeter</h3>
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>
+              Pengukuran tegangan dengan multimeter hanya dilakukan oleh petugas yang sudah dilatih. Tegangan normal di Indonesia: <strong>220V AC ± 10%</strong> (198V – 242V). Di bawah atau di atas rentang ini dapat merusak peralatan.
+            </div>
+          </div>
+          <ol class="steps">
+            <li>Pastikan multimeter dalam mode AC Voltage (simbol: ACV atau Ṽ), pilih range 250V.</li>
+            <li>Tancapkan probe merah ke lubang stopkontak (fase), probe hitam ke lubang lainnya (netral).</li>
+            <li>Baca angka di layar multimeter — harus antara 198V–242V.</li>
+            <li>Jika di bawah 198V (undervoltage): server berisiko tidak berfungsi normal. Laporkan ke PLN.</li>
+            <li>Jika di atas 242V (overvoltage): sangat berbahaya untuk peralatan. Segera gunakan stabilizer.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 3. LED SERVER ═══════════════════ -->
+      <div id="led-server" class="topic">
+        <div class="page-header">
+          <div class="badge">/led-server</div>
+          <h2>🖥️ LED & Status Server</h2>
+          <p>Panduan membaca warna LED server, cara baca LCD panel, memeriksa kondisi rack, dan merapikan kabel.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">💡</span> Arti Warna LED Server</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Warna LED</th>
+                <th>Lokasi</th>
+                <th>Artinya</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="led-green">🟢 Hijau solid</span></td>
+                <td>Power / Status</td>
+                <td>Server menyala dan beroperasi normal</td>
+                <td>Tidak ada</td>
+              </tr>
+              <tr>
+                <td><span class="led-green">🟢 Hijau berkedip</span></td>
+                <td>HDD / Disk</td>
+                <td>Disk aktif membaca/menulis data (normal)</td>
+                <td>Tidak ada</td>
+              </tr>
+              <tr>
+                <td><span class="led-yellow">🟡 Kuning solid</span></td>
+                <td>Health / iDRAC</td>
+                <td>Ada peringatan — komponen perlu perhatian</td>
+                <td>Catat dan laporkan ke teknisi</td>
+              </tr>
+              <tr>
+                <td><span class="led-yellow">🟡 Kuning berkedip</span></td>
+                <td>Drive bay</td>
+                <td>Disk dalam mode rebuild atau ada warning</td>
+                <td>Monitor dan laporkan ke teknisi</td>
+              </tr>
+              <tr>
+                <td><span class="led-red">🔴 Merah solid</span></td>
+                <td>Health / Fan / Disk</td>
+                <td>Error kritis — komponen gagal/rusak</td>
+                <td>SEGERA laporkan ke teknisi IT</td>
+              </tr>
+              <tr>
+                <td><span class="led-red">🔴 Merah berkedip</span></td>
+                <td>Power / Status</td>
+                <td>Hardware failure serius</td>
+                <td>DARURAT — hubungi teknisi segera</td>
+              </tr>
+              <tr>
+                <td>⚪ Putih / Biru berkedip</td>
+                <td>Identify / UID</td>
+                <td>Server dalam mode identifikasi (sengaja dinyalakan teknisi)</td>
+                <td>Normal saat maintenance</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">📺</span> Cara Membaca LCD Panel Server</h3>
+          <p>Beberapa server memiliki layar LCD kecil di bagian depan yang menampilkan status sistem. Berikut cara membacanya:</p>
+          <ol class="steps">
+            <li>Lihat layar LCD di bagian depan server — biasanya berukuran kecil dan menampilkan teks atau kode.</li>
+            <li>Jika layar menampilkan <code>System Normal</code> atau <code>OK</code> → server dalam kondisi baik.</li>
+            <li>Jika layar menampilkan pesan seperti <code>Fan Failed</code>, <code>Drive Fault</code>, <code>Temp Critical</code> → ada masalah hardware. Catat pesan tersebut dan laporkan.</li>
+            <li>Gunakan tombol navigasi (biasanya tombol kecil di samping LCD) untuk scroll pesan jika ada lebih dari satu peringatan.</li>
+          </ol>
+
+          <h4>Pesan Error Umum yang Harus Dilaporkan</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Pesan LCD</th>
+                <th>Artinya</th>
+                <th>Urgensi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Drive X Fault</code></td>
+                <td>Hard disk nomor X rusak</td>
+                <td><span class="tag tag-red">SEGERA</span></td>
+              </tr>
+              <tr>
+                <td><code>Fan X Failed</code></td>
+                <td>Kipas pendingin nomor X mati</td>
+                <td><span class="tag tag-red">SEGERA</span></td>
+              </tr>
+              <tr>
+                <td><code>Temp Critical</code></td>
+                <td>Suhu server sangat tinggi</td>
+                <td><span class="tag tag-red">DARURAT</span></td>
+              </tr>
+              <tr>
+                <td><code>Memory Error</code></td>
+                <td>Kerusakan pada modul RAM</td>
+                <td><span class="tag tag-yellow">HARI INI</span></td>
+              </tr>
+              <tr>
+                <td><code>PSU Failed</code></td>
+                <td>Power supply rusak</td>
+                <td><span class="tag tag-red">SEGERA</span></td>
+              </tr>
+              <tr>
+                <td><code>RAID Degraded</code></td>
+                <td>RAID kehilangan satu disk, data berisiko</td>
+                <td><span class="tag tag-red">SEGERA</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🗄️</span> Cara Memeriksa Kondisi Rack Server</h3>
+          <ol class="steps">
+            <li><strong>Periksa pintu rack:</strong> Pastikan pintu depan dan belakang rack tertutup rapat. Pintu yang terbuka mengganggu aliran udara pendingin.</li>
+            <li><strong>Cek posisi server di rack:</strong> Semua server harus terpasang kencang, baut atau rail tidak longgar. Server yang longgar bisa bergeser dan memutus koneksi kabel.</li>
+            <li><strong>Periksa cable management:</strong> Kabel di belakang rack harus tersusun rapi dengan cable tie. Kabel yang berantakan menghalangi aliran udara.</li>
+            <li><strong>Cek label server:</strong> Setiap server harus memiliki label nama/nomor yang terbaca jelas untuk memudahkan identifikasi.</li>
+            <li><strong>Periksa blanking panel:</strong> Slot rack yang kosong harus dipasang blanking panel (panel penutup kosong) untuk mencegah udara panas bersirkulasi balik.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🔌</span> Cara Merapikan Kabel di Rack</h3>
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>Kabel yang rapi bukan hanya estetika — kabel berantakan menghalangi aliran udara dingin, menyulitkan troubleshooting, dan meningkatkan risiko kabel tercabut tidak sengaja.</div>
+          </div>
+          <ol class="steps">
+            <li>Identifikasi setiap kabel: kabel power (tebal), kabel data/LAN (tipis dengan konektor RJ-45), kabel manajemen (USB/serial).</li>
+            <li>Lepaskan cable tie lama yang sudah kendur atau memotong kabel.</li>
+            <li>Ikuti jalur kabel menggunakan cable management arm (CMA) yang tersedia di rack.</li>
+            <li>Ikat kabel sejenis bersama-sama menggunakan velcro cable tie (lebih direkomendasikan dari zip tie).</li>
+            <li>Pastikan setiap kabel memiliki label di kedua ujungnya — gunakan label maker atau kertas label.</li>
+            <li>Sisakan panjang kabel yang cukup agar server bisa ditarik keluar dari rack tanpa melepas kabel.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 4. STORAGE NAS ═══════════════════ -->
+      <div id="storage-nas" class="topic">
+        <div class="page-header">
+          <div class="badge">/storage-nas</div>
+          <h2>💾 Storage & NAS</h2>
+          <p>Panduan memeriksa indikator NAS/SAN, memahami arti lampu berkedip, dan mengakses web interface NAS.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">❓</span> Apa itu NAS dan SAN?</h3>
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-title">NAS (Network Attached Storage)</div>
+              <p>Perangkat penyimpanan yang terhubung ke jaringan. Seperti "hard disk jaringan" yang bisa diakses oleh banyak komputer/server sekaligus. Ukurannya mulai dari kotak kecil hingga rak besar.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">SAN (Storage Area Network)</div>
+              <p>Jaringan penyimpanan kecepatan tinggi yang lebih kompleks dari NAS. Biasanya digunakan di data center besar. Terhubung ke server via kabel fiber optik atau iSCSI.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">💡</span> Cara Membaca Indikator NAS</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Lampu</th>
+                <th>Warna / Status</th>
+                <th>Artinya</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Power</td>
+                <td><span class="led-green">🟢 Hijau solid</span></td>
+                <td>NAS menyala dan beroperasi normal</td>
+                <td>Tidak ada</td>
+              </tr>
+              <tr>
+                <td>Disk (per-bay)</td>
+                <td><span class="led-green">🟢 Hijau berkedip</span></td>
+                <td>Disk aktif membaca/menulis — NORMAL</td>
+                <td>Tidak ada</td>
+              </tr>
+              <tr>
+                <td>Disk (per-bay)</td>
+                <td><span class="led-green">🟢 Hijau solid</span></td>
+                <td>Disk terpasang, tidak ada aktivitas</td>
+                <td>Tidak ada</td>
+              </tr>
+              <tr>
+                <td>Disk (per-bay)</td>
+                <td><span class="led-red">🔴 Merah</span></td>
+                <td>Disk rusak atau gagal</td>
+                <td>SEGERA laporkan ke teknisi</td>
+              </tr>
+              <tr>
+                <td>Disk (per-bay)</td>
+                <td>Tidak menyala</td>
+                <td>Slot kosong atau disk tidak terdeteksi</td>
+                <td>Cek apakah disk terpasang; laporkan jika seharusnya ada</td>
+              </tr>
+              <tr>
+                <td>Network/LAN</td>
+                <td><span class="led-green">🟢 Hijau berkedip</span></td>
+                <td>Ada aktivitas jaringan — normal</td>
+                <td>Tidak ada</td>
+              </tr>
+              <tr>
+                <td>Network/LAN</td>
+                <td>Mati</td>
+                <td>Tidak ada koneksi jaringan</td>
+                <td>Periksa kabel LAN; laporkan jika masalah berlanjut</td>
+              </tr>
+              <tr>
+                <td>Info/Alert</td>
+                <td><span class="led-yellow">🟡 Oranye berkedip</span></td>
+                <td>Ada peringatan sistem (storage hampir penuh, fan lemah, dll.)</td>
+                <td>Login ke web interface untuk cek detail</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🌐</span> Cara Mengakses Web Interface NAS</h3>
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>Web interface NAS adalah halaman pengaturan yang bisa diakses dari browser. Minta IP address dan password NAS dari teknisi IT terlebih dahulu.</div>
+          </div>
+          <ol class="steps">
+            <li>Buka browser (Chrome, Firefox, Edge) di komputer yang terhubung ke jaringan yang sama dengan NAS.</li>
+            <li>Ketik IP address NAS di address bar browser. Contoh: <code>http://192.168.1.100</code> atau <code>https://192.168.1.100:5001</code></li>
+            <li>Login dengan username dan password NAS (tanyakan ke teknisi IT — jangan simpan di sembarang tempat).</li>
+            <li>Di dashboard, cari bagian <strong>"Storage"</strong> atau <strong>"Disk Health"</strong> untuk melihat status disk.</li>
+            <li>
+              Status disk yang sehat: <span class="tag tag-green">Normal</span> atau <span class="tag tag-green">Good</span>. Status bermasalah: <span class="tag tag-yellow">Caution</span> atau
+              <span class="tag tag-red">Critical/Failed</span>.
+            </li>
+            <li>Cek juga kapasitas storage: persentase terpakai tidak boleh melebihi 80% untuk kinerja optimal.</li>
+            <li>Screenshot dashboard dan lampirkan ke laporan monitoring jika ada masalah.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">⚠️</span> Tanda-tanda NAS Bermasalah</h3>
+          <ul class="checklist">
+            <li>Lampu merah menyala di salah satu disk bay</li>
+            <li>Bunyi "klik-klik" atau "beep" berulang dari perangkat NAS</li>
+            <li>Web interface menampilkan pesan RAID degraded atau disk failure</li>
+            <li>Server tidak bisa mengakses data yang tersimpan di NAS</li>
+            <li>NAS terasa lebih panas dari biasanya (pegang bagian samping perangkat)</li>
+            <li>Lampu indikator semua mati padahal seharusnya menyala</li>
+            <li>Kecepatan transfer data jauh lebih lambat dari biasanya</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 5. KOMPUTER UMUM ═══════════════════ -->
+      <div id="komputer-umum" class="topic">
+        <div class="page-header">
+          <div class="badge">/komputer-umum</div>
+          <h2>💻 Komputer Umum</h2>
+          <p>Panduan cara menyalakan komputer, memeriksa proses booting, keyboard, mouse, monitor, dan speaker di laboratorium.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">▶️</span> Cara Menyalakan Komputer yang Benar</h3>
+          <ol class="steps">
+            <li>Pastikan kabel power terhubung ke stopkontak dan lampu indikator power di CPU menyala (atau tanda arus listrik aktif).</li>
+            <li>Nyalakan monitor terlebih dahulu — tekan tombol power di monitor.</li>
+            <li>Tekan tombol power di CPU (kotak komputer) — biasanya di bagian depan atas atau kanan.</li>
+            <li>Tunggu proses booting: akan muncul logo Windows atau Linux, lalu layar loading.</li>
+            <li>Proses normal: desktop muncul dalam 1–3 menit. Jika lebih dari 5 menit tidak ada respons, catat sebagai masalah.</li>
+            <li>Setelah desktop tampil, pastikan: wallpaper normal, taskbar muncul, ikon bisa diklik.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🚀</span> Cara Memeriksa Proses Booting</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Gejala Saat Booting</th>
+                <th>Kemungkinan Masalah</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Layar hitam total, tidak ada respons</td>
+                <td>Monitor mati, kabel VGA/HDMI lepas, atau CPU tidak menyala</td>
+                <td>Cek koneksi kabel, tekan tombol power monitor</td>
+              </tr>
+              <tr>
+                <td>Layar biru (BSOD) — <em>Blue Screen of Death</em></td>
+                <td>Error sistem atau driver rusak</td>
+                <td>Foto layar, catat kode error, laporkan ke teknisi</td>
+              </tr>
+              <tr>
+                <td>Muncul pesan "<code>Boot Device Not Found</code>"</td>
+                <td>Hard disk rusak atau kabel HDD lepas</td>
+                <td>Laporkan ke teknisi IT — jangan matikan paksa</td>
+              </tr>
+              <tr>
+                <td>Bunyi beep berulang saat dinyalakan</td>
+                <td>Masalah hardware (RAM, VGA)</td>
+                <td>Hitung jumlah beep, catat, laporkan ke teknisi</td>
+              </tr>
+              <tr>
+                <td>Windows loading lama (&gt;10 menit)</td>
+                <td>HDD rusak, terlalu banyak program startup, virus</td>
+                <td>Tunggu dulu, jika tidak selesai dalam 15 menit → laporkan</td>
+              </tr>
+              <tr>
+                <td>Layar loading berputar terus tanpa henti</td>
+                <td>Update Windows macet atau file sistem korup</td>
+                <td>Jangan matikan paksa; tunggu 30 menit, lalu laporkan</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">⌨️</span> Cara Memeriksa Keyboard dan Mouse</h3>
+          <h4>Memeriksa Keyboard</h4>
+          <ol class="steps">
+            <li>Buka aplikasi Notepad (tekan tombol Windows → ketik "Notepad" → Enter).</li>
+            <li>Tekan setiap tombol huruf, angka, dan spasi — setiap tombol harus menampilkan karakter yang benar.</li>
+            <li>Cek tombol khusus: Backspace (hapus), Enter (garis baru), Shift, Caps Lock, Delete.</li>
+            <li>Jika ada tombol yang tidak merespons atau menampilkan karakter salah: catat nomor unit dan laporkan.</li>
+            <li>Untuk keyboard USB: coba cabut dan tancapkan kembali ke port USB lain jika tidak berfungsi.</li>
+          </ol>
+
+          <h4>Memeriksa Mouse</h4>
+          <ol class="steps">
+            <li>Gerakkan mouse — kursor di layar harus bergerak mengikuti pergerakan mouse.</li>
+            <li>Klik kiri: seharusnya memilih/membuka item.</li>
+            <li>Klik kanan: seharusnya membuka menu konteks.</li>
+            <li>Scroll wheel (roda tengah): geser ke atas/bawah, halaman harus ikut scroll.</li>
+            <li>Jika mouse tidak merespons: cek kabel atau receiver USB wireless, coba tancapkan ke port USB lain.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🖥️</span> Cara Memeriksa Monitor</h3>
+          <ol class="steps">
+            <li><strong>Cek tampilan gambar:</strong> Gambar harus tajam, tidak buram, tidak ada garis horizontal/vertikal.</li>
+            <li><strong>Cek dead pixel:</strong> Tampilkan layar berwarna solid (merah, hijau, biru, putih, hitam bergantian) — tidak boleh ada titik yang tidak berwarna sesuai.</li>
+            <li><strong>Cek brightness:</strong> Layar tidak terlalu gelap atau terlalu terang. Sesuaikan jika perlu via tombol di monitor.</li>
+            <li><strong>Cek koneksi kabel:</strong> Kabel VGA (biru, 15 pin) atau HDMI (hitam, berbentuk trapesium kecil) harus terpasang kencang di monitor dan CPU.</li>
+            <li><strong>Resolusi layar:</strong> Klik kanan Desktop → Display Settings → pastikan resolusi sesuai (biasanya 1920x1080).</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🔊</span> Cara Memeriksa Speaker</h3>
+          <ol class="steps">
+            <li>Klik ikon speaker di taskbar kanan bawah — pastikan tidak ada tanda silang merah (muted).</li>
+            <li>Geser slider volume ke posisi tengah (50%).</li>
+            <li>Buka YouTube atau putar file audio sederhana untuk tes suara.</li>
+            <li>Jika tidak ada suara: cek kabel speaker terpasang ke port audio yang benar (biasanya port hijau di CPU).</li>
+            <li>Pastikan software audio berfungsi: Control Panel → Sound → pastikan speaker terpilih sebagai output default.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 6. JARINGAN ═══════════════════ -->
+      <div id="jaringan" class="topic">
+        <div class="page-header">
+          <div class="badge">/jaringan</div>
+          <h2>🌐 Jaringan</h2>
+          <p>Panduan membaca lampu switch, memeriksa koneksi internet, cara cek IP menggunakan ipconfig, dan melakukan speed test.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">💡</span> Cara Membaca Lampu Switch</h3>
+          <p>Switch adalah kotak dengan banyak port (lubang) untuk kabel LAN. Switch menghubungkan semua komputer dalam satu jaringan lokal.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Lampu</th>
+                <th>Status</th>
+                <th>Artinya</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Power</td>
+                <td><span class="led-green">🟢 Hijau solid</span></td>
+                <td>Switch menyala normal</td>
+              </tr>
+              <tr>
+                <td>Port</td>
+                <td><span class="led-green">🟢 Hijau berkedip</span></td>
+                <td>Ada komputer/perangkat terhubung dan aktif mengirim data — NORMAL</td>
+              </tr>
+              <tr>
+                <td>Port</td>
+                <td><span class="led-green">🟢 Hijau solid</span></td>
+                <td>Ada perangkat terhubung tapi sedang tidak aktif</td>
+              </tr>
+              <tr>
+                <td>Port</td>
+                <td>Mati</td>
+                <td>Tidak ada perangkat terhubung di port itu, atau kabel bermasalah</td>
+              </tr>
+              <tr>
+                <td>Port</td>
+                <td><span class="led-yellow">🟡 Oranye/Amber</span></td>
+                <td>Koneksi 10/100 Mbps (bukan Gigabit) atau ada error pada port</td>
+              </tr>
+              <tr>
+                <td>Port</td>
+                <td><span class="led-red">🔴 Merah</span></td>
+                <td>Error atau port disabled — laporkan ke teknisi</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🌍</span> Cara Memeriksa Koneksi Internet</h3>
+          <h4>Cara 1 — Via Browser (Paling Mudah)</h4>
+          <ol class="steps">
+            <li>Buka browser (Chrome, Firefox, Edge).</li>
+            <li>Ketik <code>google.com</code> di address bar dan tekan Enter.</li>
+            <li>Jika halaman Google terbuka → internet aktif ✅</li>
+            <li>Jika tidak terbuka dan muncul pesan "No Internet" → ada masalah koneksi ❌</li>
+          </ol>
+
+          <h4>Cara 2 — Via Command Prompt (Lebih Detail)</h4>
+          <ol class="steps">
+            <li>Tekan tombol <code>Windows + R</code>, ketik <code>cmd</code>, tekan Enter.</li>
+            <li>Ketik: <code>ping google.com</code> lalu tekan Enter.</li>
+            <li>Jika muncul angka-angka waktu (misal: "time=25ms") → internet aktif ✅</li>
+            <li>Jika muncul "Request timed out" atau "Ping request could not find host" → internet bermasalah ❌</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">📟</span> Cara Cek IP dengan ipconfig</h3>
+          <p>Setiap komputer di jaringan memiliki alamat IP unik. Berikut cara melihatnya:</p>
+          <ol class="steps">
+            <li>Tekan tombol <code>Windows + R</code>, ketik <code>cmd</code>, tekan Enter.</li>
+            <li>Ketik <code>ipconfig</code> dan tekan Enter.</li>
+            <li>Cari bagian <strong>"Ethernet adapter"</strong> (untuk koneksi kabel) atau <strong>"Wireless LAN adapter"</strong> (untuk WiFi).</li>
+            <li>Perhatikan angka di baris <strong>"IPv4 Address"</strong> — ini adalah alamat IP komputer. Contoh: <code>192.168.1.105</code></li>
+            <li>Jika IPv4 Address diawali dengan <code>169.254.x.x</code> → komputer tidak mendapat IP dari DHCP server, ada masalah koneksi.</li>
+          </ol>
+
+          <pre><code>C:\> ipconfig
+
+Ethernet adapter Local Area Connection:
+   IPv4 Address. . . . . : 192.168.1.105   ← IP komputer ini
+   Subnet Mask . . . . . : 255.255.255.0
+   Default Gateway . . . : 192.168.1.1     ← IP router/gateway</code></pre>
+
+          <h3 class="section-title"><span class="icon">🚀</span> Cara Melakukan Speed Test</h3>
+          <ol class="steps">
+            <li>Buka browser, pergi ke <code>speedtest.net</code> atau <code>fast.com</code></li>
+            <li>Klik tombol <strong>"GO"</strong> atau <strong>"Start"</strong>.</li>
+            <li>Tunggu 30–60 detik hingga tes selesai.</li>
+            <li>Catat tiga angka: <strong>Download</strong>, <strong>Upload</strong>, dan <strong>Ping</strong>.</li>
+            <li>Bandingkan dengan bandwidth yang berlangganan. Jika jauh di bawah (kurang dari 50%), laporkan ke ISP atau teknisi.</li>
+          </ol>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Indikator</th>
+                <th>Nilai Normal</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ping</td>
+                <td>&lt; 50ms</td>
+                <td>Waktu respons. Makin kecil makin baik.</td>
+              </tr>
+              <tr>
+                <td>Download</td>
+                <td>Sesuai paket ISP</td>
+                <td>Kecepatan unduh data</td>
+              </tr>
+              <tr>
+                <td>Upload</td>
+                <td>Sesuai paket ISP</td>
+                <td>Kecepatan kirim data</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 7. KEAMANAN ═══════════════════ -->
+      <div id="keamanan" class="topic">
+        <div class="page-header">
+          <div class="badge">/keamanan</div>
+          <h2>🔐 Keamanan</h2>
+          <p>Panduan memeriksa CCTV aktif, cara cek log akses, dan tindakan jika menemukan USB tidak dikenal.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">📹</span> Cara Memeriksa CCTV Aktif</h3>
+          <ol class="steps">
+            <li><strong>Periksa lampu indikator kamera:</strong> Kebanyakan kamera CCTV memiliki lampu LED kecil berwarna merah atau hijau. Lampu menyala = kamera aktif merekam.</li>
+            <li><strong>Cek monitor CCTV (jika ada):</strong> Pastikan gambar dari semua kamera tampil live (bukan frozen/diam). Gambar yang bergerak normal = kamera merekam dengan baik.</li>
+            <li><strong>Periksa tanggal dan waktu di rekaman:</strong> Timestamp di sudut layar CCTV harus menunjukkan waktu saat ini yang akurat. Jika waktu tidak sesuai, rekaman tidak dapat dipercaya sebagai bukti.</li>
+            <li><strong>Verifikasi semua kamera terlihat:</strong> Jika ada kamera yang tidak muncul di monitor → kamera mati atau kabel bermasalah. Laporkan segera.</li>
+            <li><strong>Periksa kondisi fisik kamera:</strong> Lensa bersih, kamera tidak diputar ke arah yang salah, tidak ada benda menutupi pandangan kamera.</li>
+          </ol>
+
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div>
+              Jika monitor CCTV menampilkan gambar <strong>hitam/kosong</strong> atau <strong>diam (freeze)</strong> dari salah satu kamera, ini bisa menandakan kamera mati atau rekaman dimanipulasi. Laporkan segera ke atasan dan jangan
+              ubah apapun.
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">📋</span> Cara Memeriksa Log Akses</h3>
+          <p>Log akses adalah catatan siapa yang masuk/keluar ruang server, biasanya dari sistem kartu akses (access card) atau fingerprint.</p>
+          <ol class="steps">
+            <li>Akses sistem manajemen akses dari komputer admin (minta panduan spesifik dari teknisi IT).</li>
+            <li>Cari menu "Log" atau "Activity Report" atau "Access History".</li>
+            <li>Filter berdasarkan tanggal/waktu hari ini atau rentang waktu yang ingin dicek.</li>
+            <li>
+              Perhatikan hal-hal berikut yang perlu dilaporkan: <br />• Akses di luar jam kerja (sebelum jam 07.00 atau sesudah jam 21.00) <br />• Nama pegawai yang sudah resign/mutasi namun masih bisa akses <br />• Percobaan akses yang
+              ditolak berulang kali <br />• Akses oleh orang yang tidak dikenal
+            </li>
+            <li>Cetak atau screenshot laporan log akses dan simpan di folder arsip monitoring.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🔌</span> Tindakan jika Ada USB Tidak Dikenal</h3>
+          <div class="alert danger">
+            <span class="alert-icon">🚨</span>
+            <div>
+              <strong>PERINGATAN KEAMANAN:</strong> USB tidak dikenal yang ditemukan di server atau komputer lab merupakan ancaman keamanan serius. USB bisa berisi malware, ransomware, atau alat pencuri data. JANGAN cabut, JANGAN buka,
+              JANGAN copy file dari USB tersebut.
+            </div>
+          </div>
+          <ol class="steps">
+            <li><strong>Jangan sentuh USB dulu</strong> — ambil foto/dokumentasi terlebih dahulu sebagai bukti.</li>
+            <li><strong>Catat informasi:</strong> lokasi ditemukan (nomor port USB, nomor server/komputer), waktu ditemukan, siapa yang menemukan.</li>
+            <li><strong>Isolasi perangkat:</strong> Jika USB ditemukan di server, pertimbangkan untuk mengisolasi server dari jaringan (cabut kabel LAN) sambil menunggu teknisi — tanyakan ke atasan.</li>
+            <li><strong>Hubungi teknisi IT senior segera</strong> — ini bukan masalah yang bisa ditangani sendiri.</li>
+            <li><strong>Buat laporan insiden:</strong> Isi formulir laporan insiden keamanan dengan detail yang dicatat di langkah 2.</li>
+            <li><strong>Simpan USB sebagai barang bukti:</strong> Masukkan ke dalam kantong plastik atau amplop, beri label tanggal dan lokasi ditemukan. Serahkan ke teknisi IT.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 8. APAR K3 ═══════════════════ -->
+      <div id="apar-k3" class="topic">
+        <div class="page-header">
+          <div class="badge">/apar-k3</div>
+          <h2>🧯 APAR & K3</h2>
+          <p>Panduan cara memeriksa APAR (manometer, segel, kadaluarsa), membaca denah evakuasi, dan memeriksa sensor asap.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">🧯</span> Cara Memeriksa APAR</h3>
+          <p>APAR (Alat Pemadam Api Ringan) adalah tabung pemadam kebakaran berwarna merah yang biasanya terpasang di dekat pintu. Berikut cara memeriksanya:</p>
+
+          <h4>Checklist Pemeriksaan APAR</h4>
+          <ul class="checklist">
+            <li>APAR ada di lokasi yang ditentukan (dekat pintu, mudah dijangkau, tidak terhalang)</li>
+            <li>Tabung tidak penyok, berkarat parah, atau bocor</li>
+            <li>Label APAR terpasang dan terbaca (jenis pemadam: CO₂, Dry Powder, atau HCFC)</li>
+            <li>Segel pin pengaman masih terpasang dan utuh (tidak putus/rusak)</li>
+            <li>Jarum manometer berada di zona hijau (tekanan cukup)</li>
+            <li>Belum melewati tanggal kadaluarsa</li>
+            <li>Selang (hose) tidak retak, tidak berlubang, tersambung kencang</li>
+          </ul>
+
+          <h3 class="section-title"><span class="icon">⏱️</span> Cara Membaca Manometer APAR</h3>
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-title" style="color: var(--green)">✅ Zona Hijau</div>
+              <p>Tekanan cukup. APAR siap digunakan. Biasanya antara 10–20 bar atau sesuai standar merk.</p>
+            </div>
+            <div class="card">
+              <div class="card-title" style="color: var(--red)">❌ Zona Merah (Kiri)</div>
+              <p>Tekanan terlalu rendah. APAR sudah tidak cukup pemadam. Perlu diisi ulang segera.</p>
+            </div>
+            <div class="card">
+              <div class="card-title" style="color: var(--yellow)">⚠️ Zona Merah (Kanan)</div>
+              <p>Tekanan terlalu tinggi. Jarang terjadi, namun bisa berbahaya. Hubungi vendor APAR.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">🗺️</span> Cara Membaca Denah Evakuasi</h3>
+          <ol class="steps">
+            <li>Temukan denah evakuasi yang terpasang di dinding (biasanya di dekat pintu masuk atau di koridor).</li>
+            <li>Cari simbol bintang atau tanda "<strong>Anda di sini</strong>" (You Are Here) yang menunjukkan posisi Anda saat ini.</li>
+            <li>Ikuti panah hijau yang menunjukkan jalur evakuasi menuju pintu darurat terdekat.</li>
+            <li>Perhatikan: ada berapa jalur alternatif? Jika satu jalur terblokir (api, asap), gunakan jalur alternatif.</li>
+            <li>Titik kumpul (assembly point) biasanya ditandai dengan ikon orang berkumpul — biasanya di halaman atau area terbuka di luar gedung.</li>
+            <li>Hafalkan jalur evakuasi terdekat dari area kerja Anda. Hitungan langkah lebih penting dari hafalan peta.</li>
+          </ol>
+
+          <div class="alert danger">
+            <span class="alert-icon">🔥</span>
+            <div>
+              <strong>Ingat prosedur darurat kebakaran:</strong> (1) AMANKAN diri Anda dan orang sekitar, (2) AKTIFKAN alarm kebakaran, (3) HUBUNGI 113 (Pemadam Kebakaran), (4) EVAKUASI sesuai jalur yang sudah ditentukan. JANGAN gunakan
+              lift saat evakuasi kebakaran.
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">💨</span> Cara Memeriksa Sensor Asap</h3>
+          <ol class="steps">
+            <li>Temukan sensor asap di langit-langit — biasanya berupa cakram putih/krem berdiameter 10–15 cm.</li>
+            <li>Perhatikan lampu LED kecil di badan sensor: lampu berkedip pelan setiap 30–60 detik = sensor aktif dan berfungsi normal.</li>
+            <li>Jika lampu tidak berkedip sama sekali: baterai habis atau sensor rusak. Laporkan untuk penggantian.</li>
+            <li>Untuk tes fungsi (dilakukan saat tidak ada orang): tekan tombol TEST di badan sensor (biasanya tombol kecil di tengah). Alarm berbunyi = sensor berfungsi. Tidak bunyi = sensor bermasalah.</li>
+            <li>Jangan menutupi sensor dengan plastik, lakban, atau benda lain meskipun ingin menghindari alarm palsu — ini melanggar aturan keselamatan.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 9. SMART DISK ═══════════════════ -->
+      <div id="smart-disk" class="topic">
+        <div class="page-header">
+          <div class="badge">/smart-disk</div>
+          <h2>🔍 SMART Disk</h2>
+          <p>Panduan instalasi dan penggunaan CrystalDiskInfo, arti status SMART, cara cek Event Viewer Windows, dan membaca log Linux.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">❓</span> Apa itu SMART?</h3>
+          <p>
+            SMART (Self-Monitoring Analysis and Reporting Technology) adalah sistem pemantauan kesehatan disk bawaan yang ada di setiap hard disk dan SSD. SMART secara otomatis memantau parameter-parameter penting disk dan memberi
+            peringatan dini sebelum disk benar-benar rusak.
+          </p>
+
+          <h3 class="section-title"><span class="icon">💿</span> CrystalDiskInfo — Cara Install dan Pakai</h3>
+          <h4>Instalasi</h4>
+          <ol class="steps">
+            <li>Unduh CrystalDiskInfo dari website resmi: <code>crystalmark.info/en/software/crystaldiskinfo</code></li>
+            <li>Pilih versi "Standard Edition" (gratis). Klik "Download" dan simpan file installer.</li>
+            <li>Jalankan file installer dan ikuti langkah-langkah instalasi (klik Next → Next → Install).</li>
+            <li>Setelah terinstal, buka CrystalDiskInfo dari Start Menu.</li>
+          </ol>
+
+          <h4>Cara Membaca Status CrystalDiskInfo</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Warna</th>
+                <th>Artinya</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Good</strong></td>
+                <td><span class="led-green">🔵 Biru/Cyan</span></td>
+                <td>Disk sehat, semua parameter normal</td>
+                <td>Tidak ada — monitor rutin</td>
+              </tr>
+              <tr>
+                <td><strong>Caution</strong></td>
+                <td><span class="led-yellow">🟡 Kuning</span></td>
+                <td>Ada parameter yang mulai menurun — disk menua/bermasalah awal</td>
+                <td>Segera backup data! Rencanakan penggantian disk</td>
+              </tr>
+              <tr>
+                <td><strong>Bad</strong></td>
+                <td><span class="led-red">🔴 Merah</span></td>
+                <td>Disk kritis — kegagalan bisa terjadi kapan saja</td>
+                <td>GANTI DISK SEGERA! Backup data sekarang juga</td>
+              </tr>
+              <tr>
+                <td><strong>Unknown</strong></td>
+                <td>⚫ Abu-abu</td>
+                <td>Status tidak dapat dibaca (perangkat tidak support SMART)</td>
+                <td>Coba software lain; laporkan ke teknisi</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>Parameter SMART yang Penting Diperhatikan</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Nama</th>
+                <th>Yang Harus Diperhatikan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>05</td>
+                <td>Reallocated Sectors Count</td>
+                <td>Nilai &gt;0 sudah mengkhawatirkan. Semakin tinggi semakin buruk.</td>
+              </tr>
+              <tr>
+                <td>187</td>
+                <td>Reported Uncorrectable Errors</td>
+                <td>Harus selalu 0. Nilai &gt;0 = disk bermasalah serius.</td>
+              </tr>
+              <tr>
+                <td>188</td>
+                <td>Command Timeout</td>
+                <td>Harus 0. Nilai tinggi = masalah koneksi disk ke motherboard.</td>
+              </tr>
+              <tr>
+                <td>197</td>
+                <td>Current Pending Sector</td>
+                <td>Harus 0. Nilai &gt;0 = sektor yang tidak bisa dibaca.</td>
+              </tr>
+              <tr>
+                <td>198</td>
+                <td>Uncorrectable Sector Count</td>
+                <td>Harus 0. Nilai &gt;0 = data sudah tidak bisa dipulihkan dari sektor tersebut.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🔎</span> Cara Cek Event Viewer Windows</h3>
+          <ol class="steps">
+            <li>Tekan <code>Windows + R</code>, ketik <code>eventvwr</code>, tekan Enter.</li>
+            <li>Di panel kiri, buka: <strong>Windows Logs → System</strong></li>
+            <li>Di panel tengah, klik kolom "Level" untuk mengurutkan — cari event dengan level <strong>Error</strong> (ikon ❌ merah) dan <strong>Critical</strong>.</li>
+            <li>Klik dua kali pada event error untuk melihat detail: apa yang error, kapan, dan sumber error.</li>
+            <li>Error yang berhubungan dengan disk biasanya dari sumber: <code>disk</code>, <code>atapi</code>, atau <code>storport</code>.</li>
+            <li>Screenshot dan catat Event ID serta deskripsinya untuk dilaporkan ke teknisi.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🐧</span> Cara Membaca Log Linux</h3>
+          <pre><code># Cek error disk dan hardware
+dmesg | grep -i "error\|fail\|warning" | tail -50
+
+# Cek log sistem (systemd)
+journalctl -p err --since "7 days ago"
+
+# Cek status SMART disk di Linux
+sudo smartctl -H /dev/sda   # Ganti sda dengan nama disk (sdb, sdc, dll.)
+
+# Cek status SMART lengkap
+sudo smartctl -a /dev/sda
+
+# Cek log /var/log/syslog untuk disk errors
+grep -i "error\|fail" /var/log/syslog | tail -100</code></pre>
+
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div>Perintah Linux di atas hanya untuk teknisi yang familiar dengan sistem Linux. Jika tidak familiar, cukup laporkan bahwa perlu pengecekan SMART disk pada server Linux ke teknisi IT senior.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 10. UTILISASI SERVER ═══════════════════ -->
+      <div id="utilisasi-server" class="topic">
+        <div class="page-header">
+          <div class="badge">/utilisasi-server</div>
+          <h2>📊 Utilisasi Server</h2>
+          <p>Panduan membaca monitoring tool, arti persentase utilisasi CPU/RAM/storage, dan kapan perlu upgrade.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">📈</span> Apa itu Utilisasi Server?</h3>
+          <p>Utilisasi adalah persentase penggunaan resource (sumber daya) server. Jika utilisasi terlalu tinggi secara konsisten, server kelebihan beban dan perlu di-upgrade atau dikurangi bebannya.</p>
+
+          <h3 class="section-title"><span class="icon">🎯</span> Ambang Batas Utilisasi Normal</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Normal</th>
+                <th>Perhatian</th>
+                <th>Kritis</th>
+                <th>Perlu Upgrade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CPU</strong></td>
+                <td>&lt;70%</td>
+                <td>70–85%</td>
+                <td>&gt;85%</td>
+                <td>Rata-rata &gt;80% selama 1 bulan</td>
+              </tr>
+              <tr>
+                <td><strong>RAM</strong></td>
+                <td>&lt;75%</td>
+                <td>75–90%</td>
+                <td>&gt;90%</td>
+                <td>Rata-rata &gt;85% selama 1 bulan</td>
+              </tr>
+              <tr>
+                <td><strong>Storage</strong></td>
+                <td>&lt;60%</td>
+                <td>60–80%</td>
+                <td>&gt;80%</td>
+                <td>Melebihi 75% dan terus bertumbuh</td>
+              </tr>
+              <tr>
+                <td><strong>Network</strong></td>
+                <td>&lt;60%</td>
+                <td>60–80%</td>
+                <td>&gt;80%</td>
+                <td>Rata-rata &gt;70% saat jam sibuk</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🖥️</span> Membaca Dashboard Monitoring</h3>
+          <h4>Zabbix</h4>
+          <ol class="steps">
+            <li>Buka browser, akses URL Zabbix (tanyakan ke teknisi). Login dengan akun yang diberikan.</li>
+            <li>Pilih menu <strong>Monitoring → Dashboard</strong> untuk melihat overview semua host.</li>
+            <li>Host dengan warna merah = ada masalah. Hijau = normal. Kuning = warning.</li>
+            <li>Klik nama host/server untuk melihat grafik detail CPU, RAM, dan Network.</li>
+            <li>Menu <strong>Monitoring → Problems</strong> menampilkan semua alert aktif yang perlu ditindaklanjuti.</li>
+          </ol>
+
+          <h4>Nagios</h4>
+          <ol class="steps">
+            <li>Akses URL Nagios, login. Tampilan utama menunjukkan status semua host dan service.</li>
+            <li>Warna di Nagios: Hijau (OK), Kuning (Warning), Merah (Critical), Abu-abu (Unknown/Unreachable).</li>
+            <li>Klik <strong>Hosts</strong> atau <strong>Services</strong> untuk detail masing-masing.</li>
+            <li>Nagios menampilkan "Current Status" dan sejak kapan status tersebut berlaku.</li>
+          </ol>
+
+          <h4>Task Manager Windows (Cara Cepat)</h4>
+          <ol class="steps">
+            <li>Tekan <code>Ctrl + Shift + Esc</code> untuk membuka Task Manager.</li>
+            <li>Klik tab <strong>"Performance"</strong>.</li>
+            <li>Lihat grafik CPU, Memory, Disk, dan Network secara real-time.</li>
+            <li>CPU: persentase di bagian kanan atas. RAM: "In Use" menunjukkan penggunaan aktual.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">⬆️</span> Kapan Perlu Upgrade?</h3>
+          <div class="alert warning">
+            <span class="alert-icon">📈</span>
+            <div>Upgrade server bukan hanya soal persentase saat ini — pertimbangkan juga <strong>tren pertumbuhan</strong>. Jika storage bertambah 5% setiap bulan, dalam 10 bulan akan penuh meski saat ini masih 50%.</div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Gejala</th>
+                <th>Kemungkinan Solusi</th>
+                <th>Urgensi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CPU &gt;80% konsisten</td>
+                <td>Upgrade CPU/tambah core, atau migrasi sebagian workload ke server lain</td>
+                <td><span class="tag tag-yellow">Segera rencanakan</span></td>
+              </tr>
+              <tr>
+                <td>RAM &gt;85% konsisten</td>
+                <td>Tambah modul RAM (paling mudah dan murah)</td>
+                <td><span class="tag tag-yellow">Segera rencanakan</span></td>
+              </tr>
+              <tr>
+                <td>Storage &gt;80%</td>
+                <td>Cleanup data lama, atau tambah disk/NAS</td>
+                <td><span class="tag tag-red">Lakukan sekarang</span></td>
+              </tr>
+              <tr>
+                <td>Storage &gt;90%</td>
+                <td>DARURAT — server bisa crash jika penuh 100%</td>
+                <td><span class="tag tag-red">DARURAT</span></td>
+              </tr>
+              <tr>
+                <td>Network selalu penuh</td>
+                <td>Upgrade bandwidth dari ISP, atau optimasi traffic</td>
+                <td><span class="tag tag-yellow">Segera rencanakan</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 11. BACKUP ═══════════════════ -->
+      <div id="backup" class="topic">
+        <div class="page-header">
+          <div class="badge">/backup</div>
+          <h2>🗄️ Backup</h2>
+          <p>Panduan cara memeriksa log backup, melakukan uji restore, prinsip backup 3-2-1, dan jenis media backup.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">3️⃣</span> Prinsip Backup 3-2-1</h3>
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-title">3 — Tiga Salinan</div>
+              <p>Simpan minimal 3 salinan data: 1 data asli + 2 backup. Satu backup saja tidak cukup.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">2 — Dua Media Berbeda</div>
+              <p>Simpan di 2 jenis media berbeda. Contoh: 1 di HDD internal + 1 di NAS atau cloud.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">1 — Satu di Lokasi Terpisah</div>
+              <p>Setidaknya 1 salinan ada di lokasi fisik yang berbeda dari server utama (offsite/cloud).</p>
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">📋</span> Cara Memeriksa Log Backup</h3>
+          <ol class="steps">
+            <li>Buka software backup yang digunakan (contoh: Veeam, Windows Server Backup, Acronis).</li>
+            <li>Cari menu "Job History", "Backup Report", atau "Log".</li>
+            <li>
+              Lihat status setiap jadwal backup: <br /><span class="tag tag-green">SUCCESS</span> atau <span class="tag tag-green">COMPLETED</span> = backup berhasil ✅ <br /><span class="tag tag-yellow">WARNING</span> = backup selesai tapi
+              ada hal yang perlu diperhatikan ⚠️ <br /><span class="tag tag-red">FAILED</span> = backup gagal ❌ → perlu ditindaklanjuti segera
+            </li>
+            <li>Untuk setiap backup yang gagal: catat tanggal, waktu, dan pesan error yang ditampilkan.</li>
+            <li>Verifikasi: apakah file backup ada secara fisik di lokasi penyimpanan backup?</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🔄</span> Cara Melakukan Uji Restore</h3>
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>
+              <strong>Mengapa perlu uji restore?</strong> Backup yang tidak pernah diuji restore = backup yang tidak bisa dipercaya. File backup bisa korup, password enkripsi bisa terlupakan, atau prosedur restore bisa berubah. Uji restore
+              minimal 1x per bulan.
+            </div>
+          </div>
+          <ol class="steps">
+            <li>Pilih beberapa file/folder secara acak dari backup (jangan restore semua — cukup sampel 3–5 file).</li>
+            <li>Restore ke folder SEMENTARA yang terpisah dari lokasi asli (jangan langsung overwrite data asli).</li>
+            <li>Verifikasi file yang di-restore: <br />• Bisa dibuka dan dibaca dengan normal? <br />• Ukuran file sama dengan aslinya? <br />• Isi data sesuai (tidak corrupt)?</li>
+            <li>Catat waktu yang dibutuhkan dari mulai restore hingga selesai — ini adalah data penting untuk DRP.</li>
+            <li>Dokumentasikan hasil: tanggal uji, file apa yang di-restore, berhasil/gagal, durasi, dan keterangan.</li>
+            <li>Hapus file restore sementara setelah selesai verifikasi.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">💿</span> Jenis Media Backup</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Media</th>
+                <th>Kelebihan</th>
+                <th>Kekurangan</th>
+                <th>Cocok untuk</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>HDD Eksternal</td>
+                <td>Murah, mudah digunakan, portable</td>
+                <td>Mudah rusak jika jatuh, tidak tahan lama</td>
+                <td>Backup harian/mingguan</td>
+              </tr>
+              <tr>
+                <td>NAS (Network)</td>
+                <td>Kapasitas besar, bisa diakses jaringan</td>
+                <td>Masih di lokasi yang sama</td>
+                <td>Backup otomatis rutin</td>
+              </tr>
+              <tr>
+                <td>Tape (LTO)</td>
+                <td>Tahan lama, kapasitas sangat besar</td>
+                <td>Mahal, lambat, butuh tape drive khusus</td>
+                <td>Backup arsip jangka panjang</td>
+              </tr>
+              <tr>
+                <td>Cloud Storage</td>
+                <td>Offsite otomatis, skalabel, aman</td>
+                <td>Butuh internet stabil, biaya berlangganan</td>
+                <td>Offsite backup, disaster recovery</td>
+              </tr>
+              <tr>
+                <td>SSD Eksternal</td>
+                <td>Cepat, tahan guncangan</td>
+                <td>Mahal per GB</td>
+                <td>Backup kritis yang butuh kecepatan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 12. PATCH OS ═══════════════════ -->
+      <div id="patch-os" class="topic">
+        <div class="page-header">
+          <div class="badge">/patch-os</div>
+          <h2>🔄 Patch & Update OS</h2>
+          <p>Panduan cara update Windows Server, update Linux, memeriksa history update, dan update antivirus.</p>
+        </div>
+        <div class="content">
+          <div class="alert info">
+            <span class="alert-icon">🛡️</span>
+            <div><strong>Mengapa update OS penting?</strong> Setiap update keamanan (security patch) menutup celah kerentanan yang bisa dieksploitasi peretas. Server yang tidak pernah di-update adalah target empuk serangan siber.</div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">🪟</span> Update Windows Server</h3>
+          <ol class="steps">
+            <li>Buka Server Manager → klik "Local Server" → cari "Windows Update" di panel kanan.</li>
+            <li>Atau: buka Settings → Update & Security → Windows Update.</li>
+            <li>Klik <strong>"Check for updates"</strong> dan tunggu proses scanning.</li>
+            <li>Install semua update dengan label <strong>Critical</strong> dan <strong>Security</strong> terlebih dahulu.</li>
+            <li>Update <strong>Optional</strong> bisa dipertimbangkan, namun wajibkan yang Critical/Security.</li>
+            <li>Setelah selesai, server mungkin perlu direstart — jadwalkan restart di luar jam sibuk.</li>
+            <li>Setelah restart, cek kembali Windows Update untuk memastikan tidak ada update yang tertinggal.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🐧</span> Update Linux Server</h3>
+          <h4>Ubuntu/Debian</h4>
+          <pre><code># Update daftar paket terbaru
+sudo apt update
+
+# Upgrade semua paket yang ada update-nya
+sudo apt upgrade -y
+
+# Upgrade paket termasuk perubahan dependensi (lebih lengkap)
+sudo apt dist-upgrade -y
+
+# Restart jika diperlukan (biasanya setelah update kernel)
+sudo reboot</code></pre>
+
+          <h4>CentOS/RHEL/Rocky Linux</h4>
+          <pre><code># Update semua paket
+sudo yum update -y
+# atau untuk versi baru (CentOS 8+, Rocky, AlmaLinux):
+sudo dnf update -y
+
+# Restart jika diperlukan
+sudo reboot</code></pre>
+
+          <h3 class="section-title"><span class="icon">📜</span> Cara Cek History Update</h3>
+          <h4>Windows Server</h4>
+          <ol class="steps">
+            <li>Buka Settings → Update & Security → Windows Update.</li>
+            <li>Klik <strong>"View update history"</strong>.</li>
+            <li>Tampil daftar semua update yang pernah diinstall beserta tanggal dan status (Success/Failed).</li>
+            <li>Update yang gagal (Status: Failed) perlu dicoba ulang atau dilaporkan ke teknisi.</li>
+          </ol>
+
+          <h4>Linux</h4>
+          <pre><code># Ubuntu/Debian — cek log update
+cat /var/log/apt/history.log | tail -100
+
+# CentOS/RHEL — cek history yum
+yum history list
+# atau:
+dnf history list</code></pre>
+
+          <h3 class="section-title"><span class="icon">🦠</span> Cara Update Antivirus</h3>
+          <ol class="steps">
+            <li>Buka aplikasi antivirus (Windows Defender, Kaspersky, ESET, Avast, dll.).</li>
+            <li>Cari tombol <strong>"Update"</strong> atau <strong>"Update Definitions"</strong> atau <strong>"Check for Updates"</strong>.</li>
+            <li>Klik tombol update dan tunggu proses selesai (1–5 menit tergantung koneksi).</li>
+            <li>Verifikasi: tanggal "Last Updated" atau "Virus Definitions Date" harus menunjukkan tanggal hari ini atau kemarin.</li>
+            <li>Setelah update, jalankan <strong>Full Scan</strong> bulanan untuk memastikan tidak ada ancaman tersembunyi.</li>
+            <li>Jika antivirus menemukan ancaman: jangan abaikan — karantina atau hapus file yang terdeteksi dan laporkan ke teknisi.</li>
+          </ol>
+
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div><strong>Best Practice Update:</strong> Selalu lakukan backup sebelum melakukan update besar pada server produksi. Meskipun jarang, update OS kadang menyebabkan inkompatibilitas dengan aplikasi yang berjalan di server.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 13. FIREWALL LOG ═══════════════════ -->
+      <div id="firewall-log" class="topic">
+        <div class="page-header">
+          <div class="badge">/firewall-log</div>
+          <h2>🛡️ Firewall & Log</h2>
+          <p>Panduan cara mengakses log firewall, mengenali tanda-tanda anomali seperti port scan dan brute force, serta langkah respons jika ditemukan serangan.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">📂</span> Cara Mengakses Log Firewall</h3>
+          <ol class="steps">
+            <li>Login ke web interface firewall (Fortinet, Palo Alto, pfSense, Sophos, dll.) via browser.</li>
+            <li>Cari menu <strong>"Logs"</strong>, <strong>"Log & Report"</strong>, atau <strong>"Security Events"</strong>.</li>
+            <li>Filter log berdasarkan: rentang waktu (hari ini, minggu ini), tipe event (denied, blocked, alert).</li>
+            <li>Perhatikan kolom: Source IP, Destination IP, Port, Action (Allow/Deny/Block).</li>
+            <li>Log yang normal: banyak koneksi Allow ke port-port umum (80, 443, 53), beberapa Deny dari IP eksternal.</li>
+            <li>Export log ke file CSV/Excel untuk analisis lebih lanjut jika diperlukan.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🔍</span> Tanda-tanda Anomali di Log Firewall</h3>
+          <h4>Port Scan</h4>
+          <p>Port scan adalah tindakan seseorang yang mencoba "mengetuk" banyak port di server untuk mencari celah yang bisa dieksploitasi.</p>
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div>
+              <strong>Tanda port scan di log:</strong> Satu IP address yang sama membuat banyak koneksi ke port berbeda-beda dalam waktu sangat singkat (dalam hitungan detik). Contoh: IP 203.x.x.x mencoba port 22, 23, 80, 443, 3389, 8080,
+              8443 semua dalam 10 detik.
+            </div>
+          </div>
+
+          <h4>Brute Force</h4>
+          <p>Brute force adalah percobaan login berulang-ulang dengan mencoba berbagai kombinasi password secara otomatis.</p>
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div>
+              <strong>Tanda brute force di log:</strong> Banyak percobaan login gagal (Failed Login) dari satu IP ke satu port/service (biasanya port 22/SSH, port 3389/RDP, atau halaman login web) dalam waktu singkat. Contoh: 500 percobaan
+              login dalam 5 menit.
+            </div>
+          </div>
+
+          <h4>Contoh Log Normal vs Log Serangan</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Jenis</th>
+                <th>Contoh Entri Log</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Normal</td>
+                <td><code>ALLOW TCP 192.168.1.10:52341 → 8.8.8.8:443</code></td>
+                <td><span class="tag tag-green">NORMAL</span></td>
+              </tr>
+              <tr>
+                <td>Normal</td>
+                <td><code>DENY TCP 1.2.3.4:41234 → 10.0.0.1:445</code> (1 kali)</td>
+                <td><span class="tag tag-green">NORMAL</span></td>
+              </tr>
+              <tr>
+                <td>Port Scan</td>
+                <td><code>DENY TCP 5.5.5.5 → 10.0.0.1:22,23,80,443,3389,8080</code> dalam 5 detik</td>
+                <td><span class="tag tag-red">SERANGAN</span></td>
+              </tr>
+              <tr>
+                <td>Brute Force</td>
+                <td><code>DENY TCP 6.6.6.6:* → 10.0.0.1:22</code> berulang 200x/menit</td>
+                <td><span class="tag tag-red">SERANGAN</span></td>
+              </tr>
+              <tr>
+                <td>DDoS</td>
+                <td>Ribuan IP berbeda ke satu server dalam waktu singkat</td>
+                <td><span class="tag tag-red">SERANGAN</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🚨</span> Langkah Respons Jika Ditemukan Serangan</h3>
+          <ol class="steps">
+            <li><strong>Dokumentasikan terlebih dahulu</strong> — screenshot log yang mencurigakan sebelum melakukan tindakan apapun.</li>
+            <li><strong>Jangan langsung blokir jika tidak yakin</strong> — blokir IP yang salah bisa memutus layanan yang sah. Konsultasikan dengan teknisi IT senior.</li>
+            <li><strong>Blokir IP penyerang</strong> (setelah konfirmasi dengan teknisi): tambahkan IP ke blocklist/blacklist di firewall.</li>
+            <li><strong>Laporkan ke atasan</strong> — insiden keamanan harus dilaporkan secara resmi.</li>
+            <li><strong>Periksa apakah serangan berhasil</strong> — cek log sistem server yang diserang, apakah ada akses tidak sah yang lolos.</li>
+            <li><strong>Isi formulir insiden keamanan</strong> — dokumentasikan: waktu kejadian, IP penyerang, tipe serangan, tindakan yang diambil.</li>
+            <li><strong>Pertimbangkan melaporkan ke BSSN</strong> (Badan Siber dan Sandi Negara) jika ini adalah serangan serius pada sistem pemerintah.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 14. VULNERABILITY ═══════════════════ -->
+      <div id="vulnerability" class="topic">
+        <div class="page-header">
+          <div class="badge">/vulnerability</div>
+          <h2>🕵️ Vulnerability Assessment</h2>
+          <p>Penjelasan vulnerability assessment, cara menggunakan OpenVAS, arti CVSS score, dan prioritas penanganan.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">❓</span> Apa itu Vulnerability Assessment?</h3>
+          <p>
+            Vulnerability Assessment (VA) adalah proses sistematis untuk menemukan kelemahan (celah keamanan) pada sistem IT. VA menggunakan software scanner otomatis yang memeriksa sistem dan membandingkan dengan database kerentanan yang
+            diketahui.
+          </p>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-title">Vulnerability Assessment</div>
+              <p>Scan otomatis untuk MENEMUKAN celah keamanan. Dilakukan berkala (bulanan/triwulanan) oleh tim IT sendiri.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">Penetration Testing</div>
+              <p>Simulasi SERANGAN nyata oleh tim ahli untuk menguji apakah celah bisa benar-benar dieksploitasi. Minimal setahun sekali.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">🔢</span> CVSS Score — Arti dan Prioritas</h3>
+          <p>CVSS (Common Vulnerability Scoring System) adalah standar internasional untuk menilai tingkat keparahan kerentanan, dengan skala 0–10.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>CVSS Score</th>
+                <th>Tingkat</th>
+                <th>Contoh Dampak</th>
+                <th>Waktu Penanganan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>9.0 – 10.0</td>
+                <td><span class="tag tag-red">CRITICAL</span></td>
+                <td>Penyerang bisa ambil alih server penuh tanpa autentikasi</td>
+                <td>24–48 jam</td>
+              </tr>
+              <tr>
+                <td>7.0 – 8.9</td>
+                <td><span class="tag tag-red">HIGH</span></td>
+                <td>Penyerang bisa akses data sensitif atau jalankan kode berbahaya</td>
+                <td>1–7 hari</td>
+              </tr>
+              <tr>
+                <td>4.0 – 6.9</td>
+                <td><span class="tag tag-yellow">MEDIUM</span></td>
+                <td>Butuh kondisi khusus untuk dieksploitasi; dampak terbatas</td>
+                <td>7–30 hari</td>
+              </tr>
+              <tr>
+                <td>0.1 – 3.9</td>
+                <td><span class="tag tag-green">LOW</span></td>
+                <td>Dampak minimal; sulit dieksploitasi</td>
+                <td>30–90 hari</td>
+              </tr>
+              <tr>
+                <td>0.0</td>
+                <td>NONE</td>
+                <td>Tidak ada dampak keamanan</td>
+                <td>Tidak perlu segera</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🔍</span> Cara Menggunakan OpenVAS</h3>
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>OpenVAS (Greenbone Vulnerability Manager) adalah software VA open source yang populer. Hanya dijalankan oleh teknisi IT yang berwenang.</div>
+          </div>
+          <ol class="steps">
+            <li>Akses antarmuka web OpenVAS/Greenbone di browser: biasanya <code>https://[IP-server]:9392</code></li>
+            <li>Login dengan akun admin yang sudah dikonfigurasi.</li>
+            <li>Buat target scan: <strong>Configuration → Targets → New Target</strong>. Isi IP atau range IP yang akan di-scan.</li>
+            <li>Buat task scan: <strong>Scans → Tasks → New Task</strong>. Pilih target dan scan config (Full and Fast).</li>
+            <li>Jalankan scan dengan klik tombol play (▶). Proses bisa memakan waktu 30 menit – beberapa jam.</li>
+            <li>Lihat hasil di <strong>Scans → Reports</strong>. Filter berdasarkan severity (Critical, High, Medium, Low).</li>
+            <li>Export laporan dalam format PDF untuk dokumentasi dan pelaporan ke atasan.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🎯</span> Prioritas Penanganan Kerentanan</h3>
+          <ol class="steps">
+            <li><strong>Critical & High:</strong> Tangani dalam 24–72 jam. Lakukan patching segera atau isolasi sistem jika patch belum tersedia.</li>
+            <li><strong>Medium:</strong> Jadwalkan dalam 30 hari. Evaluasi risiko aktual dan rencanakan mitigasi.</li>
+            <li><strong>Low:</strong> Masukkan dalam backlog dan tangani saat ada jadwal maintenance rutin.</li>
+            <li>Jika patch belum tersedia (zero-day): terapkan mitigasi sementara (matikan fitur yang rentan, batasi akses, monitor lebih ketat).</li>
+            <li>Dokumentasikan semua kerentanan yang ditemukan, tindakan yang diambil, dan tanggal penyelesaian.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 15. DRP ═══════════════════ -->
+      <div id="drp" class="topic">
+        <div class="page-header">
+          <div class="badge">/drp</div>
+          <h2>🚨 Disaster Recovery Plan</h2>
+          <p>Penjelasan DRP, RTO, RPO, cara melakukan uji DRP, dan template runbook pemulihan sistem.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">❓</span> Apa itu DRP?</h3>
+          <p>
+            DRP (Disaster Recovery Plan) adalah dokumen rencana tertulis yang berisi prosedur langkah-demi-langkah untuk memulihkan sistem IT setelah terjadi bencana atau kegagalan besar (kebakaran, banjir, serangan siber, kerusakan
+            hardware massal, dll.).
+          </p>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-title">⏱️ RTO — Recovery Time Objective</div>
+              <p>
+                <strong>Berapa lama sistem boleh mati?</strong><br />Waktu maksimal yang ditoleransi dari saat bencana terjadi hingga sistem kembali beroperasi.<br /><br />Contoh RTO: 4 jam = sistem harus pulih dalam 4 jam setelah bencana.
+              </p>
+            </div>
+            <div class="card">
+              <div class="card-title">💾 RPO — Recovery Point Objective</div>
+              <p><strong>Berapa banyak data boleh hilang?</strong><br />Titik waktu paling jauh di masa lalu yang bisa dijadikan titik pemulihan data.<br /><br />Contoh RPO: 24 jam = maksimal data 24 jam terakhir yang boleh hilang.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">📊</span> Contoh Kalkulasi RTO/RPO</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Skenario</th>
+                <th>RTO</th>
+                <th>RPO</th>
+                <th>Solusi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Email server mati</td>
+                <td>4 jam</td>
+                <td>1 jam</td>
+                <td>Server cadangan + backup per jam</td>
+              </tr>
+              <tr>
+                <td>Database utama crash</td>
+                <td>2 jam</td>
+                <td>15 menit</td>
+                <td>Hot standby + replikasi real-time</td>
+              </tr>
+              <tr>
+                <td>File server rusak</td>
+                <td>8 jam</td>
+                <td>24 jam</td>
+                <td>NAS cadangan + backup harian</td>
+              </tr>
+              <tr>
+                <td>Website utama down</td>
+                <td>1 jam</td>
+                <td>0 (real-time)</td>
+                <td>Load balancer + CDN</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🧪</span> Cara Melakukan Uji DRP</h3>
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div>Uji DRP harus dilakukan secara berkala (minimal 1x per triwulan). DRP yang tidak pernah diuji = DRP yang tidak bisa diandalkan saat bencana nyata terjadi.</div>
+          </div>
+          <ol class="steps">
+            <li><strong>Pilih skenario uji</strong> — contoh: "Server database utama mati mendadak" atau "Data di NAS tidak bisa diakses".</li>
+            <li><strong>Siapkan lingkungan uji</strong> — gunakan server/VM test yang terpisah dari produksi agar tidak mengganggu operasional.</li>
+            <li><strong>Catat waktu mulai</strong> — dari detik skenario "bencana" dimulai.</li>
+            <li><strong>Jalankan prosedur DRP</strong> sesuai runbook yang ada — ikuti langkah per langkah.</li>
+            <li><strong>Catat waktu pemulihan</strong> — kapan sistem kembali berfungsi normal. Bandingkan dengan target RTO.</li>
+            <li><strong>Verifikasi data</strong> — apakah data yang dipulihkan lengkap dan akurat? Bandingkan dengan target RPO.</li>
+            <li><strong>Dokumentasikan hasil</strong>: apa yang berhasil, apa yang gagal, berapa waktu aktual vs target, dan rekomendasi perbaikan DRP.</li>
+            <li><strong>Update DRP</strong> berdasarkan temuan dari uji coba.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">📄</span> Template Checklist Uji DRP</h3>
+          <ul class="checklist">
+            <li>Semua anggota tim DRP hadir dan siap</li>
+            <li>Runbook DRP tersedia dan up-to-date</li>
+            <li>Backup terbaru sudah diverifikasi tersedia</li>
+            <li>Lingkungan uji (server/VM test) sudah disiapkan</li>
+            <li>Skenario bencana telah didefinisikan dan dikomunikasikan</li>
+            <li>Waktu mulai uji DRP dicatat</li>
+            <li>Prosedur pemulihan dijalankan sesuai runbook</li>
+            <li>Waktu pemulihan dicatat — dibandingkan dengan RTO</li>
+            <li>Integritas data diverifikasi — dibandingkan dengan RPO</li>
+            <li>Semua temuan dan deviasi dari prosedur didokumentasikan</li>
+            <li>Laporan hasil uji DRP dibuat dan dilaporkan ke pimpinan</li>
+            <li>DRP diperbarui berdasarkan temuan</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 16. SLA ═══════════════════ -->
+      <div id="sla" class="topic">
+        <div class="page-header">
+          <div class="badge">/sla</div>
+          <h2>📋 SLA — Service Level Agreement</h2>
+          <p>Penjelasan SLA, cara menghitung uptime, cara membuat laporan SLA, dan contoh SLA untuk instansi pemerintah.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">❓</span> Apa itu SLA?</h3>
+          <p>
+            SLA (Service Level Agreement) adalah dokumen perjanjian yang mendefinisikan tingkat kualitas layanan IT yang harus dipenuhi. SLA mencakup: ketersediaan layanan (uptime), waktu respons penanganan masalah, dan waktu resolusi
+            insiden.
+          </p>
+
+          <h3 class="section-title"><span class="icon">⏱️</span> Standar Uptime SLA Umum</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Uptime SLA</th>
+                <th>Downtime Maks/Tahun</th>
+                <th>Downtime Maks/Bulan</th>
+                <th>Kelas Layanan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>99.9% ("Three Nines")</td>
+                <td>8 jam 45 menit</td>
+                <td>43 menit</td>
+                <td>Standar</td>
+              </tr>
+              <tr>
+                <td>99.95%</td>
+                <td>4 jam 22 menit</td>
+                <td>21 menit</td>
+                <td>Menengah</td>
+              </tr>
+              <tr>
+                <td>99.99% ("Four Nines")</td>
+                <td>52 menit</td>
+                <td>4 menit</td>
+                <td>Premium/Kritis</td>
+              </tr>
+              <tr>
+                <td>99.999% ("Five Nines")</td>
+                <td>5 menit</td>
+                <td>26 detik</td>
+                <td>Mission Critical</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="section-title"><span class="icon">🧮</span> Formula Perhitungan Uptime</h3>
+          <pre><code>Uptime (%) = ((Total Jam - Jam Downtime) / Total Jam) × 100%
+
+Contoh Perhitungan:
+- Bulan: Januari (31 hari = 744 jam)
+- Total downtime: 2 jam 15 menit = 2.25 jam
+
+Uptime = ((744 - 2.25) / 744) × 100%
+       = (741.75 / 744) × 100%
+       = 99.698%
+
+Artinya: SLA 99.9% TIDAK TERPENUHI (99.698% < 99.9%)</code></pre>
+
+          <h3 class="section-title"><span class="icon">📝</span> Cara Membuat Laporan SLA</h3>
+          <ol class="steps">
+            <li>Kumpulkan data downtime dari log monitoring (Zabbix, Nagios, atau log manual) untuk periode yang dilaporkan.</li>
+            <li>Hitung total uptime menggunakan formula di atas.</li>
+            <li>Bandingkan dengan target SLA yang disepakati.</li>
+            <li>Untuk setiap downtime: catat penyebab, durasi, dampak, dan tindakan perbaikan.</li>
+            <li>Buat ringkasan: berapa kali downtime terjadi, total durasi, dan apakah SLA terpenuhi.</li>
+            <li>Tambahkan tren: apakah kondisi membaik atau memburuk dibanding periode sebelumnya.</li>
+            <li>Berikan rekomendasi untuk mencegah downtime serupa di masa depan.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🏛️</span> Contoh SLA untuk Instansi Pemerintah</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Layanan</th>
+                <th>Uptime Target</th>
+                <th>Response Time</th>
+                <th>Resolution Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sistem Informasi Utama</td>
+                <td>99.9% (jam kerja)</td>
+                <td>&lt; 30 menit</td>
+                <td>&lt; 4 jam</td>
+              </tr>
+              <tr>
+                <td>Email Dinas</td>
+                <td>99.5%</td>
+                <td>&lt; 1 jam</td>
+                <td>&lt; 8 jam</td>
+              </tr>
+              <tr>
+                <td>Website Resmi</td>
+                <td>99.9% (24/7)</td>
+                <td>&lt; 15 menit</td>
+                <td>&lt; 2 jam</td>
+              </tr>
+              <tr>
+                <td>Laboratorium Komputer</td>
+                <td>99% (jam operasional)</td>
+                <td>&lt; 1 jam</td>
+                <td>Hari yang sama</td>
+              </tr>
+              <tr>
+                <td>Jaringan Internet Kantor</td>
+                <td>99.5%</td>
+                <td>&lt; 30 menit</td>
+                <td>&lt; 4 jam</td>
+              </tr>
+              <tr>
+                <td>Backup System</td>
+                <td>100% (jadwal backup)</td>
+                <td>&lt; 1 jam</td>
+                <td>&lt; 24 jam</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>Kategori Prioritas Insiden untuk SLA</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Prioritas</th>
+                <th>Definisi</th>
+                <th>Response</th>
+                <th>Resolusi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag tag-red">P1 – Kritis</span></td>
+                <td>Semua layanan utama mati, tidak ada workaround</td>
+                <td>15 menit</td>
+                <td>2 jam</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-yellow">P2 – Tinggi</span></td>
+                <td>Layanan utama terdampak, ada workaround sementara</td>
+                <td>30 menit</td>
+                <td>4 jam</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-blue">P3 – Sedang</span></td>
+                <td>Layanan non-kritis terdampak</td>
+                <td>2 jam</td>
+                <td>8 jam</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-green">P4 – Rendah</span></td>
+                <td>Masalah minor, tidak mengganggu operasional</td>
+                <td>8 jam</td>
+                <td>3 hari kerja</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ 17. DEEP FREEZE ═══════════════════ -->
+      <div id="deep-freeze" class="topic">
+        <div class="page-header">
+          <div class="badge">/deep-freeze</div>
+          <h2>❄️ Deep Freeze</h2>
+          <p>Panduan cara menggunakan Deep Freeze, cara masuk mode Thawed, cara update image, dan konfigurasi yang direkomendasikan.</p>
+        </div>
+        <div class="content">
+          <h3 class="section-title"><span class="icon">❓</span> Apa itu Deep Freeze?</h3>
+          <p>
+            Deep Freeze (Faronics Deep Freeze) adalah software yang "membekukan" kondisi komputer. Setiap kali komputer di-restart, semua perubahan yang terjadi (instalasi software sembarangan, file virus, pengaturan yang diubah pengguna)
+            akan hilang dan komputer kembali ke kondisi awalnya yang sudah ditentukan.
+          </p>
+
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-title">❄️ Mode Frozen (Beku)</div>
+              <p>Semua perubahan akan hilang saat restart. Mode untuk operasional normal di lab. Pengguna tidak bisa mengubah sistem secara permanen.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">🌡️ Mode Thawed (Cair)</div>
+              <p>Perubahan akan disimpan secara permanen. Mode untuk teknisi melakukan update, install software, atau konfigurasi. HANYA diaktifkan oleh teknisi IT.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title"><span class="icon">🔓</span> Cara Masuk Mode Thawed</h3>
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div><strong>Hanya untuk teknisi IT yang berwenang.</strong> Masuk mode Thawed berarti perubahan akan disimpan permanen. Pastikan antivirus aktif dan komputer dalam kondisi bersih sebelum masuk mode Thawed.</div>
+          </div>
+          <ol class="steps">
+            <li>Cari ikon Deep Freeze di System Tray (pojok kanan bawah taskbar) — ikon berbentuk beruang polar kecil.</li>
+            <li>Klik dua kali ikon Deep Freeze SAMBIL menahan tombol <code>Shift</code> (untuk Deep Freeze Standard).</li>
+            <li>Kotak dialog password akan muncul. Masukkan password admin Deep Freeze (tanyakan ke pengelola sistem).</li>
+            <li>Pilih opsi: <strong>"Boot Thawed on Next Restart"</strong> — komputer akan masuk mode Thawed setelah restart sekali.</li>
+            <li>Klik OK dan restart komputer.</li>
+            <li>Setelah restart, komputer dalam mode Thawed. Lakukan perubahan/update yang diperlukan.</li>
+            <li>Setelah selesai, kembali ke langkah 1–4 namun pilih <strong>"Boot Frozen"</strong> untuk membekukan kembali.</li>
+            <li>Restart komputer — komputer kembali ke mode Frozen dengan konfigurasi terbaru tersimpan.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">🔄</span> Cara Update Image (Konfigurasi Komputer)</h3>
+          <p>Update image perlu dilakukan setiap kali ada: update OS besar, instalasi software baru, atau perubahan konfigurasi sistem.</p>
+          <ol class="steps">
+            <li><strong>Persiapan:</strong> Pastikan ada backup konfigurasi saat ini sebelum mulai.</li>
+            <li><strong>Masuk mode Thawed</strong> di semua unit yang akan diupdate (bisa satu per satu atau menggunakan Deep Freeze Enterprise untuk update massal).</li>
+            <li><strong>Jalankan Windows Update</strong> dan install semua update Critical/Security.</li>
+            <li><strong>Update antivirus</strong> dan jalankan full scan — pastikan komputer bersih dari malware.</li>
+            <li><strong>Install/update software</strong> yang diperlukan (Ms. Office, software khusus, dll.).</li>
+            <li><strong>Konfigurasi pengaturan</strong> yang diperlukan (wallpaper, shortcut, pengaturan browser, dll.).</li>
+            <li><strong>Lakukan pengujian:</strong> Verifikasi semua software berfungsi, jaringan terhubung, printer bisa diakses.</li>
+            <li><strong>Bekukan kembali</strong> dengan memilih "Boot Frozen" di Deep Freeze dan restart.</li>
+            <li><strong>Verifikasi akhir:</strong> Restart sekali lagi untuk memastikan mode Frozen aktif dan konfigurasi baru tersimpan.</li>
+            <li><strong>Dokumentasikan:</strong> Catat tanggal update, apa yang diubah, dan oleh siapa di log maintenance.</li>
+          </ol>
+
+          <h3 class="section-title"><span class="icon">⚙️</span> Konfigurasi Deep Freeze yang Direkomendasikan</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Pengaturan</th>
+                <th>Rekomendasi</th>
+                <th>Alasan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Protected Drives</td>
+                <td>Drive C: (sistem) wajib diproteksi</td>
+                <td>Mencegah perubahan permanen pada sistem operasi</td>
+              </tr>
+              <tr>
+                <td>Thawed Space / ThawSpace</td>
+                <td>Buat partisi/drive D: tidak diproteksi</td>
+                <td>Pengguna bisa menyimpan data sementara (terhapus saat restart tetap direkomendasikan)</td>
+              </tr>
+              <tr>
+                <td>Password</td>
+                <td>Gunakan password kuat (12+ karakter)</td>
+                <td>Mencegah pengguna menonaktifkan Deep Freeze sendiri</td>
+              </tr>
+              <tr>
+                <td>Stealth Mode</td>
+                <td>Aktifkan (hide system tray icon)</td>
+                <td>Mencegah pengguna mengetahui dan mencoba menonaktifkan Deep Freeze</td>
+              </tr>
+              <tr>
+                <td>Scheduled Maintenance</td>
+                <td>Jadwalkan mode Thawed otomatis di luar jam lab</td>
+                <td>Memudahkan update rutin tanpa intervensi manual</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="alert info">
+            <span class="alert-icon">💡</span>
+            <div>
+              <strong>Tips:</strong> Untuk lab dengan banyak unit, gunakan <strong>Deep Freeze Enterprise</strong> dengan fitur manajemen terpusat. Anda bisa mengubah mode Frozen/Thawed dan melakukan update ke semua unit sekaligus dari satu
+              konsol manajemen, tanpa harus mengunjungi setiap unit satu per satu.
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function showTopic(id) {
+        // Hide all topics
+        document.querySelectorAll('.topic').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+
+        // Show target topic
+        const target = document.getElementById(id);
+        if (target) target.classList.add('active');
+
+        // Scroll to top
+        document.querySelector('.main').scrollTop = 0;
+        window.scrollTo(0, 0);
+
+        // Highlight nav item
+        document.querySelectorAll('.nav-item').forEach((n) => {
+          if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(id)) {
+            n.classList.add('active');
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
